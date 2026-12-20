@@ -183,7 +183,7 @@
         <input
           id="searchInput"
           type="text"
-          placeholder="Search your photos by title or folder..."
+          placeholder="Search your photos by title or folder path..."
           class="w-full h-10 pl-11 pr-9 rounded-full bg-[#121212] border border-yt-border text-sm text-yt-text placeholder-yt-muted focus:outline-none focus:border-yt-accent transition-colors"
         />
         <button id="clearSearchBtn" class="hidden absolute right-2 w-7 h-7 rounded-full flex items-center justify-center text-yt-muted hover:text-white hover:bg-yt-elevated transition-colors" aria-label="Clear search">
@@ -217,7 +217,7 @@
   <div class="flex flex-1 pt-14">
 
     <!-- Side Navigation Drawer / Rail -->
-    <aside id="sidebar" class="fixed lg:sticky top-14 left-0 h-[calc(100vh-3.5rem)] w-60 bg-yt-bg border-r border-yt-border/60 z-40 lg:z-20 overflow-y-auto -translate-x-full lg:translate-x-0 px-2.5 py-3 shrink-0">
+    <aside id="sidebar" class="fixed lg:sticky top-14 left-0 h-[calc(100vh-3.5rem)] w-64 bg-yt-bg border-r border-yt-border/60 z-40 lg:z-20 overflow-y-auto -translate-x-full lg:translate-x-0 px-2.5 py-3 shrink-0">
       <div class="space-y-1">
         <button data-nav="all" class="nav-item ripple-container w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors bg-yt-elevated text-white">
           <span class="flex items-center gap-3">
@@ -251,7 +251,7 @@
 
       <div class="sidebar-label px-2">
         <div class="px-3 py-2.5 rounded-xl bg-yt-surface/70 border border-yt-border/50 text-[11px] leading-relaxed text-yt-muted">
-          Add your own images inside the <code class="text-yt-accent">MY_WALLPAPERS</code> list in <code class="text-yt-accent">index.html</code>.
+          Use <code class="text-yt-accent">path: ['PCB', 'OR Gate']</code> and <code class="text-yt-accent">baseUrl: '/images/pcb/orgate/'</code> inside <code class="text-yt-accent">MY_WALLPAPERS</code>.
         </div>
       </div>
     </aside>
@@ -264,15 +264,22 @@
         <div id="chipBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
       </div>
 
-      <!-- Header Summary -->
+      <!-- Header Summary + Breadcrumb -->
       <div class="px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
+        <div class="min-w-0">
+          <div id="breadcrumbBar" class="flex flex-wrap items-center gap-1.5 text-xs text-yt-muted mb-1"></div>
           <h1 id="sectionTitle" class="text-xl sm:text-2xl font-bold tracking-tight text-white">All Photos</h1>
           <p id="sectionSubtitle" class="text-xs sm:text-sm text-yt-muted mt-0.5">Your personal wallpaper collection</p>
         </div>
         <div class="flex items-center gap-2">
           <span id="resultsCount" class="text-xs font-medium text-yt-muted bg-yt-surface border border-yt-border px-3 py-1 rounded-full">0 items</span>
         </div>
+      </div>
+
+      <!-- Subfolder Quick Cards (shown when browsing a folder that has subfolders) -->
+      <div id="subfoldersSection" class="hidden px-4 sm:px-6 pb-3">
+        <div class="text-xs font-medium uppercase tracking-wider text-yt-muted mb-2">Subfolders</div>
+        <div id="subfoldersGrid" class="flex flex-wrap gap-2.5"></div>
       </div>
 
       <!-- Wallpaper Grid / List Container -->
@@ -288,7 +295,7 @@
           </div>
           <h3 id="emptyTitle" class="text-lg font-medium text-white">No photos yet</h3>
           <p id="emptyDesc" class="text-sm text-yt-muted mt-1 max-w-md">
-            Open <code class="text-yt-accent">index.html</code> and add your own image paths or URLs inside the <code class="text-yt-accent">MY_WALLPAPERS</code> array in the <code class="text-yt-accent">&lt;script&gt;</code> section.
+            Edit <code class="text-yt-accent">MY_WALLPAPERS</code> inside <code class="text-yt-accent">index.html</code> to add your own image paths, titles, and nested folders.
           </p>
           <button id="resetFiltersBtn" class="ripple-container mt-4 px-5 py-2 rounded-full bg-yt-accent text-[#0f0f0f] font-medium text-sm hover:opacity-90 transition-opacity">
             Reset Filters
@@ -356,6 +363,7 @@
             <span id="lightboxFolder" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-yt-elevated border border-yt-border text-yt-accent"></span>
             <span id="lightboxRes" class="text-xs text-yt-muted bg-yt-bg px-2 py-0.5 rounded-full"></span>
           </div>
+          <p id="lightboxUrl" class="text-[11px] text-yt-muted mt-1 truncate"></p>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
@@ -382,27 +390,46 @@
 
   <script>
     // =========================================================================
-    // YOUR PERSONAL WALLPAPERS & FOLDERS
-    // Edit this array to add your own photos (local paths like "./photos/img.jpg"
-    // or your own image URLs), titles, folders, and optional resolution labels.
+    // YOUR PERSONAL WALLPAPERS & NESTED FOLDERS
+    // Each item supports:
+    // - path: ['PCB', 'OR Gate'] (nested folders from top to leaf)
+    // - baseUrl: '/images/pcb/orgate/' (folder base URL ending with '/')
+    // - file: 'schematic-1.png' (or provide full `url`)
     // =========================================================================
     const MY_WALLPAPERS = [
-      // Example format (replace or add your own items):
-      // {
-      //   id: 'photo-1',
-      //   title: 'My Desktop Setup',
-      //   url: './wallpapers/setup.jpg',
-      //   folder: 'Desk',
-      //   resolution: '3840 × 2160'
-      // }
+      {
+        id: 'pcb-orgate-1',
+        title: 'OR Gate Dual-Transistor PCB',
+        path: ['PCB', 'OR Gate'],
+        baseUrl: '/images/pcb/orgate/',
+        file: 'or-gate-board-1.png',
+        resolution: '3840 × 2160'
+      },
+      {
+        id: 'pcb-orgate-2',
+        title: 'OR Gate Trace Routing Dark',
+        path: ['PCB', 'OR Gate'],
+        baseUrl: '/images/pcb/orgate/',
+        file: 'or-gate-traces-2.png',
+        resolution: '2560 × 1440'
+      },
+      {
+        id: 'pcb-andgate-1',
+        title: 'AND Gate Logic Module',
+        path: ['PCB', 'AND Gate'],
+        baseUrl: '/images/pcb/andgate/',
+        file: 'and-gate-module.png',
+        resolution: '3840 × 2160'
+      }
     ];
 
     // =========================================================================
     // Application State
     // =========================================================================
-    const STORAGE_FAVS_KEY = 'my_wallpapers_favorites_v1';
+    const STORAGE_FAVS_KEY = 'my_wallpapers_favorites_v2';
 
-    let activeFolder = 'all'; // 'all' | 'favorites' | folder name
+    // activeFolder can be 'all', 'favorites', or a path key like 'PCB' or 'PCB/OR Gate'
+    let activeFolder = 'all';
     let searchQuery = '';
     let isCompactView = false;
     let sidebarCollapsed = false;
@@ -410,7 +437,6 @@
     let currentFilteredList = [];
     let currentLightboxIndex = -1;
 
-    // Load favorites from localStorage
     try {
       const savedFavs = JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY) || '[]');
       if (Array.isArray(savedFavs)) favorites = new Set(savedFavs);
@@ -424,6 +450,9 @@
     const menuToggleBtn = document.getElementById('menuToggleBtn');
     const sidebarFolders = document.getElementById('sidebarFolders');
     const chipBar = document.getElementById('chipBar');
+    const breadcrumbBar = document.getElementById('breadcrumbBar');
+    const subfoldersSection = document.getElementById('subfoldersSection');
+    const subfoldersGrid = document.getElementById('subfoldersGrid');
     const galleryContainer = document.getElementById('galleryContainer');
     const emptyState = document.getElementById('emptyState');
     const emptyTitle = document.getElementById('emptyTitle');
@@ -446,6 +475,7 @@
     const lightboxTitle = document.getElementById('lightboxTitle');
     const lightboxFolder = document.getElementById('lightboxFolder');
     const lightboxRes = document.getElementById('lightboxRes');
+    const lightboxUrl = document.getElementById('lightboxUrl');
     const lightboxFavBtn = document.getElementById('lightboxFavBtn');
     const lightboxFavIcon = document.getElementById('lightboxFavIcon');
     const lightboxFavLabel = document.getElementById('lightboxFavLabel');
@@ -453,6 +483,43 @@
 
     // Toast DOM
     const toastContainer = document.getElementById('toastContainer');
+
+    // =========================================================================
+    // Fallback Artwork SVG (Data URI) when local image file is missing
+    // =========================================================================
+    function createFallbackArtwork(title, folderTrail, urlPath) {
+      const safeTitle = String(title || 'Photo').slice(0, 38);
+      const safeTrail = String(folderTrail || 'Folder').slice(0, 48);
+      const safePath = String(urlPath || '').slice(0, 56);
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#141923"/>
+            <stop offset="55%" stop-color="#1e2536"/>
+            <stop offset="100%" stop-color="#10131a"/>
+          </linearGradient>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(62,166,255,0.08)" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="1280" height="720" fill="url(#bg)"/>
+        <rect width="1280" height="720" fill="url(#grid)"/>
+        <circle cx="640" cy="270" r="88" fill="rgba(62,166,255,0.12)" stroke="rgba(62,166,255,0.35)" stroke-width="2"/>
+        <path d="M606 270h68M640 236v68" stroke="#3ea6ff" stroke-width="4" stroke-linecap="round"/>
+        <text x="640" y="415" text-anchor="middle" fill="#f1f1f1" font-family="Roboto, sans-serif" font-size="34" font-weight="700">${escapeXml(safeTitle)}</text>
+        <text x="640" y="458" text-anchor="middle" fill="#3ea6ff" font-family="Roboto, sans-serif" font-size="22" font-weight="500">${escapeXml(safeTrail)}</text>
+        <text x="640" y="502" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="18">${escapeXml(safePath)}</text>
+      </svg>`;
+
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function escapeXml(str) {
+      return String(str || '').replace(/[<>&'"]/g, (c) => ({
+        '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
+      }[c]));
+    }
 
     // =========================================================================
     // Toast Notification Helper
@@ -490,24 +557,91 @@
     });
 
     // =========================================================================
-    // Data Helpers
+    // Path & URL Normalization Helpers
     // =========================================================================
-    function getNormalizedWallpapers() {
-      return (Array.isArray(MY_WALLPAPERS) ? MY_WALLPAPERS : []).map((wp, index) => ({
-        id: wp.id || `wp-${index}-${encodeURIComponent(wp.url || wp.title || index)}`,
-        title: wp.title || `Untitled Photo ${index + 1}`,
-        url: wp.url || '',
-        folder: (wp.folder || 'Unsorted').trim() || 'Unsorted',
-        resolution: wp.resolution || ''
-      }));
+    function resolveWallpaperUrl(wp) {
+      if (wp.url) {
+        if (wp.url.endsWith('/') && wp.file) {
+          return `${wp.url}${String(wp.file).replace(/^\/+/, '')}`;
+        }
+        return wp.url;
+      }
+      const base = String(wp.baseUrl || '').replace(/\/?$/, '/');
+      const file = String(wp.file || '').replace(/^\/+/, '');
+      return `${base}${file}`;
     }
 
-    function getFolders(items) {
-      const counts = new Map();
+    function getNormalizedWallpapers() {
+      return (Array.isArray(MY_WALLPAPERS) ? MY_WALLPAPERS : []).map((wp, index) => {
+        const rawSegments = Array.isArray(wp.path) && wp.path.length > 0
+          ? wp.path
+          : (wp.folder ? String(wp.folder).split('/').filter(Boolean) : ['General']);
+
+        const segments = rawSegments.map((s) => String(s).trim()).filter(Boolean);
+        const finalSegments = segments.length > 0 ? segments : ['General'];
+        const pathKey = finalSegments.join('/');
+        const trail = finalSegments.join(' / ');
+        const resolvedUrl = resolveWallpaperUrl(wp);
+
+        return {
+          id: wp.id || `wp-${index}-${encodeURIComponent(wp.file || wp.url || wp.title || index)}`,
+          title: wp.title || `Untitled Photo ${index + 1}`,
+          segments: finalSegments,
+          pathKey,
+          trail,
+          folder: finalSegments[finalSegments.length - 1],
+          url: resolvedUrl,
+          fallbackUrl: createFallbackArtwork(wp.title || `Untitled Photo ${index + 1}`, trail, resolvedUrl),
+          resolution: wp.resolution || ''
+        };
+      });
+    }
+
+    // Collect every prefix folder path (e.g. 'PCB' and 'PCB/OR Gate') with item counts
+    function getFolderHierarchy(items) {
+      const pathCounts = new Map();
       for (const item of items) {
-        counts.set(item.folder, (counts.get(item.folder) || 0) + 1);
+        let prefix = '';
+        for (let i = 0; i < item.segments.length; i++) {
+          prefix = i === 0 ? item.segments[0] : `${prefix}/${item.segments[i]}`;
+          pathCounts.set(prefix, (pathCounts.get(prefix) || 0) + 1);
+        }
       }
-      return [...counts.entries()].map(([name, count]) => ({ name, count }));
+      return [...pathCounts.entries()].map(([pathKey, count]) => {
+        const parts = pathKey.split('/');
+        return {
+          pathKey,
+          name: parts[parts.length - 1],
+          depth: parts.length - 1,
+          count
+        };
+      });
+    }
+
+    // Find immediate child subfolder pathKeys under a given folder key (or top-level if key === 'all')
+    function getDirectSubfolders(items, parentKey) {
+      const prefix = parentKey === 'all' ? '' : `${parentKey}/`;
+      const baseDepth = parentKey === 'all' ? 0 : parentKey.split('/').length;
+      const children = new Map();
+
+      for (const item of items) {
+        if (parentKey === 'all') {
+          const top = item.segments[0];
+          children.set(top, (children.get(top) || 0) + 1);
+        } else if (item.pathKey.startsWith(prefix)) {
+          const parts = item.pathKey.split('/');
+          if (parts.length > baseDepth) {
+            const childKey = parts.slice(0, baseDepth + 1).join('/');
+            children.set(childKey, (children.get(childKey) || 0) + 1);
+          }
+        }
+      }
+
+      return [...children.entries()].map(([pathKey, count]) => ({
+        pathKey,
+        name: pathKey.split('/').pop(),
+        count
+      }));
     }
 
     function saveFavorites() {
@@ -543,7 +677,7 @@
     // =========================================================================
     function renderNavigation() {
       const all = getNormalizedWallpapers();
-      const folders = getFolders(all);
+      const hierarchy = getFolderHierarchy(all);
       updateCounts();
 
       document.querySelectorAll('.nav-item').forEach((btn) => {
@@ -560,23 +694,25 @@
       });
 
       sidebarFolders.innerHTML = '';
-      if (folders.length === 0) {
+      if (hierarchy.length === 0) {
         sidebarFolders.innerHTML = `<p class="sidebar-label px-3 py-2 text-xs text-yt-muted">No folders yet</p>`;
       } else {
-        for (const folder of folders) {
-          const isActive = activeFolder === folder.name;
+        for (const folder of hierarchy) {
+          const isActive = activeFolder === folder.pathKey;
+          const indentStyle = folder.depth > 0 ? `padding-left: ${12 + folder.depth * 14}px;` : '';
           const btn = document.createElement('button');
-          btn.className = `ripple-container w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${isActive ? 'bg-yt-elevated text-white' : 'text-yt-text hover:bg-yt-surface'}`;
+          btn.style = indentStyle;
+          btn.className = `ripple-container w-full flex items-center justify-between pr-3 py-2 rounded-xl text-sm font-medium transition-colors ${isActive ? 'bg-yt-elevated text-white' : 'text-yt-text hover:bg-yt-surface'}`;
           btn.innerHTML = `
-            <span class="flex items-center gap-3 min-w-0">
-              <svg class="w-5 h-5 shrink-0 ${isActive ? 'text-yt-accent' : 'text-yt-muted'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <svg class="w-4 h-4 shrink-0 ${isActive ? 'text-yt-accent' : 'text-yt-muted'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
               </svg>
               <span class="sidebar-label truncate">${escapeHtml(folder.name)}</span>
             </span>
             <span class="sidebar-label text-xs text-yt-muted bg-yt-bg/80 px-2 py-0.5 rounded-full">${folder.count}</span>
           `;
-          btn.addEventListener('click', () => selectFolder(folder.name));
+          btn.addEventListener('click', () => selectFolder(folder.pathKey));
           sidebarFolders.appendChild(btn);
         }
       }
@@ -585,7 +721,7 @@
       const chips = [
         { id: 'all', name: 'All' },
         { id: 'favorites', name: 'Favorites' },
-        ...folders.map((f) => ({ id: f.name, name: f.name }))
+        ...hierarchy.map((f) => ({ id: f.pathKey, name: f.depth > 0 ? `${f.name} (${f.pathKey})` : f.name }))
       ];
 
       chips.forEach((chip) => {
@@ -614,20 +750,94 @@
     }
 
     // =========================================================================
+    // Breadcrumbs & Subfolder Pills
+    // =========================================================================
+    function renderBreadcrumbsAndSubfolders(allItems) {
+      breadcrumbBar.innerHTML = '';
+
+      const homeCrumb = document.createElement('button');
+      homeCrumb.className = `hover:text-white transition-colors ${activeFolder === 'all' ? 'text-yt-accent font-medium' : ''}`;
+      homeCrumb.textContent = 'All Photos';
+      homeCrumb.addEventListener('click', () => selectFolder('all'));
+      breadcrumbBar.appendChild(homeCrumb);
+
+      if (activeFolder === 'favorites') {
+        const sep = document.createElement('span');
+        sep.textContent = '/';
+        breadcrumbBar.appendChild(sep);
+
+        const favCrumb = document.createElement('span');
+        favCrumb.className = 'text-yt-accent font-medium';
+        favCrumb.textContent = 'Favorites';
+        breadcrumbBar.appendChild(favCrumb);
+      } else if (activeFolder !== 'all') {
+        const parts = activeFolder.split('/');
+        let built = '';
+        parts.forEach((part, idx) => {
+          const sep = document.createElement('span');
+          sep.textContent = '/';
+          breadcrumbBar.appendChild(sep);
+
+          built = idx === 0 ? part : `${built}/${part}`;
+          const targetKey = built;
+          const crumb = document.createElement('button');
+          const isLast = idx === parts.length - 1;
+          crumb.className = isLast ? 'text-yt-accent font-medium' : 'hover:text-white transition-colors';
+          crumb.textContent = part;
+          crumb.addEventListener('click', () => selectFolder(targetKey));
+          breadcrumbBar.appendChild(crumb);
+        });
+      }
+
+      // Render direct subfolders when viewing 'all' or a specific folder
+      subfoldersGrid.innerHTML = '';
+      if (activeFolder !== 'favorites') {
+        const subs = getDirectSubfolders(allItems, activeFolder);
+        if (subs.length > 0) {
+          subfoldersSection.classList.remove('hidden');
+          subs.forEach((sub) => {
+            const btn = document.createElement('button');
+            btn.className = 'ripple-container flex items-center gap-2 px-3.5 py-2 rounded-xl bg-yt-surface hover:bg-yt-elevated border border-yt-border/70 text-xs sm:text-sm font-medium text-yt-text transition-colors';
+            btn.innerHTML = `
+              <svg class="w-4 h-4 text-yt-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+              </svg>
+              <span>${escapeHtml(sub.name)}</span>
+              <span class="text-xs text-yt-muted bg-yt-bg/80 px-1.5 py-0.2 rounded-full">${sub.count}</span>
+            `;
+            btn.addEventListener('click', () => selectFolder(sub.pathKey));
+            subfoldersGrid.appendChild(btn);
+          });
+        } else {
+          subfoldersSection.classList.add('hidden');
+        }
+      } else {
+        subfoldersSection.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
     // Render Gallery Grid / List
     // =========================================================================
     function renderGallery() {
       const all = getNormalizedWallpapers();
       const q = searchQuery.trim().toLowerCase();
 
+      renderBreadcrumbsAndSubfolders(all);
+
       currentFilteredList = all.filter((wp) => {
         if (activeFolder === 'favorites' && !favorites.has(wp.id)) return false;
-        if (activeFolder !== 'all' && activeFolder !== 'favorites' && wp.folder !== activeFolder) return false;
+        if (activeFolder !== 'all' && activeFolder !== 'favorites') {
+          const matchesExactOrDescendant =
+            wp.pathKey === activeFolder || wp.pathKey.startsWith(`${activeFolder}/`);
+          if (!matchesExactOrDescendant) return false;
+        }
 
         if (!q) return true;
         return (
           wp.title.toLowerCase().includes(q) ||
-          wp.folder.toLowerCase().includes(q)
+          wp.trail.toLowerCase().includes(q) ||
+          wp.url.toLowerCase().includes(q)
         );
       });
 
@@ -638,8 +848,9 @@
         sectionTitle.textContent = 'Favorites';
         sectionSubtitle.textContent = 'Saved locally in your browser';
       } else {
-        sectionTitle.textContent = activeFolder;
-        sectionSubtitle.textContent = `${currentFilteredList.length} photo${currentFilteredList.length === 1 ? '' : 's'} in folder`;
+        const lastPart = activeFolder.split('/').pop();
+        sectionTitle.textContent = lastPart;
+        sectionSubtitle.textContent = `Folder path: ${activeFolder.replace(/\//g, ' / ')}`;
       }
 
       resultsCount.textContent = `${currentFilteredList.length} item${currentFilteredList.length === 1 ? '' : 's'}`;
@@ -656,7 +867,7 @@
 
         if (all.length === 0) {
           emptyTitle.textContent = 'No photos added yet';
-          emptyDesc.innerHTML = 'Edit <code class="text-yt-accent">MY_WALLPAPERS</code> inside <code class="text-yt-accent">index.html</code> to add your own image paths or URLs, titles, and folders.';
+          emptyDesc.innerHTML = 'Edit <code class="text-yt-accent">MY_WALLPAPERS</code> inside <code class="text-yt-accent">index.html</code> to add your own image paths, titles, and nested folders.';
           resetFiltersBtn.classList.add('hidden');
         } else {
           emptyTitle.textContent = 'No matching photos';
@@ -678,11 +889,12 @@
           card.className = 'wallpaper-card group bg-yt-card hover:bg-yt-surface border border-yt-border/60 rounded-2xl p-2.5 flex items-center gap-4 transition-all duration-200 cursor-pointer';
           card.innerHTML = `
             <div class="w-36 sm:w-44 aspect-video rounded-xl overflow-hidden bg-yt-surface shrink-0">
-              <img src="${escapeAttr(wp.url)}" alt="${escapeAttr(wp.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              <img src="${escapeAttr(wp.url)}" data-fallback="${escapeAttr(wp.fallbackUrl)}" alt="${escapeAttr(wp.title)}" loading="lazy" class="wp-thumb w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
             </div>
             <div class="flex-1 min-w-0">
               <h3 class="text-sm sm:text-base font-medium text-white truncate">${escapeHtml(wp.title)}</h3>
-              <p class="text-xs text-yt-muted mt-0.5 truncate">${escapeHtml(wp.folder)} ${wp.resolution ? '• ' + escapeHtml(wp.resolution) : ''}</p>
+              <p class="text-xs text-yt-muted mt-0.5 truncate">${escapeHtml(wp.trail)} ${wp.resolution ? '• ' + escapeHtml(wp.resolution) : ''}</p>
+              <p class="text-[11px] text-yt-muted/70 mt-0.5 truncate font-mono">${escapeHtml(wp.url)}</p>
             </div>
             <button data-fav-id="${escapeAttr(wp.id)}" class="fav-btn ripple-container shrink-0 w-9 h-9 rounded-full flex items-center justify-center hover:bg-yt-hover transition-colors mr-1" title="Toggle Favorite" aria-label="Toggle favorite">
               <svg class="w-5 h-5 ${isFav ? 'text-[#ff4d6d] fill-current' : 'text-yt-muted'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -694,7 +906,7 @@
           card.className = 'wallpaper-card group bg-yt-card hover:bg-yt-surface border border-yt-border/60 hover:border-yt-border rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/50 cursor-pointer';
           card.innerHTML = `
             <div class="relative aspect-video overflow-hidden bg-yt-surface">
-              <img src="${escapeAttr(wp.url)}" alt="${escapeAttr(wp.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <img src="${escapeAttr(wp.url)}" data-fallback="${escapeAttr(wp.fallbackUrl)}" alt="${escapeAttr(wp.title)}" loading="lazy" class="wp-thumb w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
               <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
               ${wp.resolution ? `<span class="absolute bottom-2 right-2 text-[11px] font-medium px-1.5 py-0.5 rounded bg-black/80 text-white/90">${escapeHtml(wp.resolution)}</span>` : ''}
               <button data-fav-id="${escapeAttr(wp.id)}" class="fav-btn ripple-container absolute top-2 right-2 w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-xs flex items-center justify-center transition-all" title="Toggle Favorite" aria-label="Toggle favorite">
@@ -706,11 +918,18 @@
             <div class="p-3.5 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <h3 class="text-sm font-medium text-white truncate group-hover:text-yt-accent transition-colors">${escapeHtml(wp.title)}</h3>
-                <p class="text-xs text-yt-muted mt-0.5 truncate">${escapeHtml(wp.folder)}</p>
+                <p class="text-xs text-yt-muted mt-0.5 truncate">${escapeHtml(wp.trail)}</p>
               </div>
             </div>
           `;
         }
+
+        const imgEl = card.querySelector('.wp-thumb');
+        imgEl.addEventListener('error', () => {
+          if (imgEl.dataset.fallback && imgEl.src !== imgEl.dataset.fallback) {
+            imgEl.src = imgEl.dataset.fallback;
+          }
+        }, { once: true });
 
         card.addEventListener('click', (e) => {
           if (e.target.closest('.fav-btn')) {
@@ -733,12 +952,18 @@
       currentLightboxIndex = index;
       const wp = currentFilteredList[index];
 
+      lightboxImg.onerror = () => {
+        if (lightboxImg.src !== wp.fallbackUrl) {
+          lightboxImg.src = wp.fallbackUrl;
+        }
+      };
       lightboxImg.src = wp.url;
       lightboxImg.alt = wp.title;
       lightboxTitle.textContent = wp.title;
-      lightboxFolder.textContent = wp.folder;
+      lightboxFolder.textContent = wp.trail;
       lightboxRes.textContent = wp.resolution || '';
       lightboxRes.classList.toggle('hidden', !wp.resolution);
+      lightboxUrl.textContent = wp.url;
 
       lightboxDownloadBtn.href = wp.url;
       const cleanName = (wp.title || 'wallpaper').toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -793,7 +1018,7 @@
     // Sidebar Collapse / Mobile Drawer
     // =========================================================================
     function applySidebarCollapsedUI(collapsed) {
-      sidebar.classList.toggle('lg:w-60', !collapsed);
+      sidebar.classList.toggle('lg:w-64', !collapsed);
       sidebar.classList.toggle('lg:w-[72px]', collapsed);
       sidebar.querySelectorAll('.sidebar-label').forEach((el) => {
         el.classList.toggle('lg:hidden', collapsed);
