@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Wallpapers — Personal Dark Gallery</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Roboto', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            yt: {
+              bg: '#0f0f0f',
+              surface: '#212121',
+              card: '#1a1a1a',
+              elevated: '#272727',
+              hover: '#3f3f3f',
+              border: '#303030',
+              text: '#f1f1f1',
+              muted: '#aaaaaa',
+              accent: '#3ea6ff',
+              red: '#ff0033',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Roboto -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Base Dark Material styling */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0f0f0f;
+      color: #f1f1f1;
+      font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f0f0f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3f3f3f;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555555;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Material Ripple Effect */
+    .ripple-container {
+      position: relative;
+      overflow: hidden;
+    }
+    .ripple-effect {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: rippleAnim 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      background-color: rgba(255, 255, 255, 0.22);
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Staggered Card Entrance Animation */
+    @keyframes cardFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .wallpaper-card {
+      opacity: 0;
+      animation: cardFadeUp 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    /* Modal / Lightbox Animations */
+    @keyframes modalZoomIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .animate-modal {
+      animation: modalZoomIn 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    /* Toast Slide Animation */
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .toast-item {
+      animation: toastIn 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    /* Drawer transition */
+    #sidebar {
+      transition: width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="bg-yt-bg text-yt-text min-h-screen flex flex-col">
+
+  <!-- Top App Bar (YouTube / Material 3 inspired) -->
+  <header class="fixed top-0 left-0 right-0 h-14 bg-[#0f0f0f]/95 backdrop-blur-md border-b border-yt-border/60 z-40 flex items-center justify-between px-3 sm:px-4 gap-2 sm:gap-4">
+    <!-- Left: Menu + Logo -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <button id="menuToggleBtn" class="ripple-container w-10 h-10 rounded-full flex items-center justify-center hover:bg-yt-elevated transition-colors" aria-label="Toggle navigation menu" title="Menu">
+        <svg class="w-6 h-6 text-yt-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <a href="#top" id="brandLogo" class="flex items-center gap-2 select-none group">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#3ea6ff] via-[#6c5ce7] to-[#ff4d8d] flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="4" />
+            <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21" />
+          </svg>
+        </div>
+        <span class="font-bold text-lg tracking-tight hidden sm:inline">My<span class="text-yt-accent">Photos</span></span>
+      </a>
+    </div>
+
+    <!-- Center: Pill-shaped Search Bar -->
+    <div class="flex-1 max-w-xl flex items-center">
+      <div class="relative w-full flex items-center">
+        <svg class="w-4 h-4 text-yt-muted absolute left-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search your photos by title or folder..."
+          class="w-full h-10 pl-11 pr-9 rounded-full bg-[#121212] border border-yt-border text-sm text-yt-text placeholder-yt-muted focus:outline-none focus:border-yt-accent transition-colors"
+        />
+        <button id="clearSearchBtn" class="hidden absolute right-2 w-7 h-7 rounded-full flex items-center justify-center text-yt-muted hover:text-white hover:bg-yt-elevated transition-colors" aria-label="Clear search">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Density Toggle -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="viewToggleBtn" class="ripple-container w-10 h-10 rounded-full flex items-center justify-center hover:bg-yt-elevated transition-colors text-yt-text" title="Switch Grid / Compact View" aria-label="Toggle layout view">
+        <svg id="viewIconGrid" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg id="viewIconList" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div id="drawerBackdrop" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+  <!-- Main Shell -->
+  <div class="flex flex-1 pt-14">
+
+    <!-- Side Navigation Drawer / Rail -->
+    <aside id="sidebar" class="fixed lg:sticky top-14 left-0 h-[calc(100vh-3.5rem)] w-60 bg-yt-bg border-r border-yt-border/60 z-40 lg:z-20 overflow-y-auto -translate-x-full lg:translate-x-0 px-2.5 py-3 shrink-0">
+      <div class="space-y-1">
+        <button data-nav="all" class="nav-item ripple-container w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors bg-yt-elevated text-white">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
+            </svg>
+            <span class="sidebar-label truncate">Home (All)</span>
+          </span>
+          <span id="countAll" class="sidebar-label text-xs text-yt-muted bg-yt-bg/80 px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button data-nav="favorites" class="nav-item ripple-container w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors text-yt-text hover:bg-yt-surface">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0 text-[#ff4d6d]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" />
+            </svg>
+            <span class="sidebar-label truncate">Favorites</span>
+          </span>
+          <span id="countFavorites" class="sidebar-label text-xs text-yt-muted bg-yt-bg/80 px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+
+      <div class="my-3 border-t border-yt-border/70"></div>
+
+      <div class="sidebar-label px-3 pb-2 text-xs font-medium uppercase tracking-wider text-yt-muted">
+        Folders
+      </div>
+      <div id="sidebarFolders" class="space-y-1"></div>
+
+      <div class="my-3 border-t border-yt-border/70 sidebar-label"></div>
+
+      <div class="sidebar-label px-2">
+        <div class="px-3 py-2.5 rounded-xl bg-yt-surface/70 border border-yt-border/50 text-[11px] leading-relaxed text-yt-muted">
+          Add your own images inside the <code class="text-yt-accent">MY_WALLPAPERS</code> list in <code class="text-yt-accent">index.html</code>.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 flex flex-col pb-20 lg:pb-8">
+
+      <!-- Sticky Category / Folder Chip Bar (YouTube style) -->
+      <div class="sticky top-14 z-10 bg-[#0f0f0f]/95 backdrop-blur-md border-b border-yt-border/40 px-4 py-3">
+        <div id="chipBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <!-- Header Summary -->
+      <div class="px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 id="sectionTitle" class="text-xl sm:text-2xl font-bold tracking-tight text-white">All Photos</h1>
+          <p id="sectionSubtitle" class="text-xs sm:text-sm text-yt-muted mt-0.5">Your personal wallpaper collection</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="resultsCount" class="text-xs font-medium text-yt-muted bg-yt-surface border border-yt-border px-3 py-1 rounded-full">0 items</span>
+        </div>
+      </div>
+
+      <!-- Wallpaper Grid / List Container -->
+      <section class="px-4 sm:px-6 py-2 flex-1">
+        <div id="galleryContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center px-4">
+          <div class="w-16 h-16 rounded-2xl bg-yt-surface border border-yt-border flex items-center justify-center mb-4 text-yt-muted">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 id="emptyTitle" class="text-lg font-medium text-white">No photos yet</h3>
+          <p id="emptyDesc" class="text-sm text-yt-muted mt-1 max-w-md">
+            Open <code class="text-yt-accent">index.html</code> and add your own image paths or URLs inside the <code class="text-yt-accent">MY_WALLPAPERS</code> array in the <code class="text-yt-accent">&lt;script&gt;</code> section.
+          </p>
+          <button id="resetFiltersBtn" class="ripple-container mt-4 px-5 py-2 rounded-full bg-yt-accent text-[#0f0f0f] font-medium text-sm hover:opacity-90 transition-opacity">
+            Reset Filters
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 h-14 bg-[#0f0f0f]/95 backdrop-blur-md border-t border-yt-border z-30 flex items-center justify-around px-2">
+    <button data-nav="all" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-white px-5 py-1">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
+      </svg>
+      <span class="text-[10px] font-medium">Home</span>
+    </button>
+    <button data-nav="favorites" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-yt-muted px-5 py-1">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" />
+      </svg>
+      <span class="text-[10px] font-medium">Favorites</span>
+    </button>
+    <button id="mobileFoldersBtn" class="flex flex-col items-center justify-center gap-0.5 text-yt-muted px-5 py-1">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+      </svg>
+      <span class="text-[10px] font-medium">Folders</span>
+    </button>
+  </nav>
+
+  <!-- Fullscreen Lightbox Modal -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/92 backdrop-blur-sm p-3 sm:p-6">
+    <!-- Close button -->
+    <button id="lightboxClose" class="ripple-container absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-yt-surface/90 hover:bg-yt-hover border border-yt-border flex items-center justify-center text-white transition-colors" aria-label="Close preview">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <!-- Prev / Next Arrows -->
+    <button id="lightboxPrev" class="ripple-container absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-yt-surface/85 hover:bg-yt-hover border border-yt-border flex items-center justify-center text-white transition-colors" aria-label="Previous wallpaper">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+
+    <button id="lightboxNext" class="ripple-container absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-yt-surface/85 hover:bg-yt-hover border border-yt-border flex items-center justify-center text-white transition-colors" aria-label="Next wallpaper">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+
+    <!-- Lightbox Content Card -->
+    <div id="lightboxCard" class="animate-modal w-full max-w-5xl max-h-[92vh] bg-yt-card border border-yt-border rounded-2xl overflow-hidden shadow-2xl flex flex-col">
+      <div class="relative flex-1 bg-black flex items-center justify-center overflow-hidden min-h-[240px] max-h-[68vh]">
+        <img id="lightboxImg" src="" alt="" class="w-full h-full max-h-[68vh] object-contain select-none" />
+      </div>
+
+      <!-- Metadata & Actions Footer -->
+      <div class="p-4 sm:p-5 bg-yt-surface border-t border-yt-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="lightboxTitle" class="text-lg font-bold text-white truncate"></h2>
+            <span id="lightboxFolder" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-yt-elevated border border-yt-border text-yt-accent"></span>
+            <span id="lightboxRes" class="text-xs text-yt-muted bg-yt-bg px-2 py-0.5 rounded-full"></span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="lightboxFavBtn" class="ripple-container h-10 px-4 rounded-full bg-yt-elevated hover:bg-yt-hover border border-yt-border text-sm font-medium flex items-center gap-2 transition-colors">
+            <svg id="lightboxFavIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" />
+            </svg>
+            <span id="lightboxFavLabel">Favorite</span>
+          </button>
+
+          <a id="lightboxDownloadBtn" href="#" download="wallpaper" class="ripple-container h-10 px-5 rounded-full bg-yt-accent hover:opacity-90 text-[#0f0f0f] text-sm font-medium flex items-center gap-2 transition-opacity">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Download
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-16 lg:bottom-5 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // YOUR PERSONAL WALLPAPERS & FOLDERS
+    // Edit this array to add your own photos (local paths like "./photos/img.jpg"
+    // or your own image URLs), titles, folders, and optional resolution labels.
+    // =========================================================================
+    const MY_WALLPAPERS = [
+      // Example format (replace or add your own items):
+      // {
+      //   id: 'photo-1',
+      //   title: 'My Desktop Setup',
+      //   url: './wallpapers/setup.jpg',
+      //   folder: 'Desk',
+      //   resolution: '3840 × 2160'
+      // }
+    ];
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    const STORAGE_FAVS_KEY = 'my_wallpapers_favorites_v1';
+
+    let activeFolder = 'all'; // 'all' | 'favorites' | folder name
+    let searchQuery = '';
+    let isCompactView = false;
+    let sidebarCollapsed = false;
+    let favorites = new Set();
+    let currentFilteredList = [];
+    let currentLightboxIndex = -1;
+
+    // Load favorites from localStorage
+    try {
+      const savedFavs = JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY) || '[]');
+      if (Array.isArray(savedFavs)) favorites = new Set(savedFavs);
+    } catch (_) {}
+
+    // =========================================================================
+    // DOM References
+    // =========================================================================
+    const sidebar = document.getElementById('sidebar');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const menuToggleBtn = document.getElementById('menuToggleBtn');
+    const sidebarFolders = document.getElementById('sidebarFolders');
+    const chipBar = document.getElementById('chipBar');
+    const galleryContainer = document.getElementById('galleryContainer');
+    const emptyState = document.getElementById('emptyState');
+    const emptyTitle = document.getElementById('emptyTitle');
+    const emptyDesc = document.getElementById('emptyDesc');
+    const sectionTitle = document.getElementById('sectionTitle');
+    const sectionSubtitle = document.getElementById('sectionSubtitle');
+    const resultsCount = document.getElementById('resultsCount');
+    const countAll = document.getElementById('countAll');
+    const countFavorites = document.getElementById('countFavorites');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const viewToggleBtn = document.getElementById('viewToggleBtn');
+    const viewIconGrid = document.getElementById('viewIconGrid');
+    const viewIconList = document.getElementById('viewIconList');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+    // Lightbox DOM
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxFolder = document.getElementById('lightboxFolder');
+    const lightboxRes = document.getElementById('lightboxRes');
+    const lightboxFavBtn = document.getElementById('lightboxFavBtn');
+    const lightboxFavIcon = document.getElementById('lightboxFavIcon');
+    const lightboxFavLabel = document.getElementById('lightboxFavLabel');
+    const lightboxDownloadBtn = document.getElementById('lightboxDownloadBtn');
+
+    // Toast DOM
+    const toastContainer = document.getElementById('toastContainer');
+
+    // =========================================================================
+    // Toast Notification Helper
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      const borderColor = type === 'error' ? 'border-red-500/50' : type === 'success' ? 'border-yt-accent/60' : 'border-yt-border';
+      toast.className = `toast-item pointer-events-auto bg-yt-elevated border ${borderColor} text-white text-sm px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2`;
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 260);
+      }, 2400);
+    }
+
+    // =========================================================================
+    // Material Ripple Effect (Event Delegation)
+    // =========================================================================
+    document.addEventListener('pointerdown', (e) => {
+      const target = e.target.closest('.ripple-container');
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple-effect';
+      ripple.style.width = ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+      target.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove());
+    });
+
+    // =========================================================================
+    // Data Helpers
+    // =========================================================================
+    function getNormalizedWallpapers() {
+      return (Array.isArray(MY_WALLPAPERS) ? MY_WALLPAPERS : []).map((wp, index) => ({
+        id: wp.id || `wp-${index}-${encodeURIComponent(wp.url || wp.title || index)}`,
+        title: wp.title || `Untitled Photo ${index + 1}`,
+        url: wp.url || '',
+        folder: (wp.folder || 'Unsorted').trim() || 'Unsorted',
+        resolution: wp.resolution || ''
+      }));
+    }
+
+    function getFolders(items) {
+      const counts = new Map();
+      for (const item of items) {
+        counts.set(item.folder, (counts.get(item.folder) || 0) + 1);
+      }
+      return [...counts.entries()].map(([name, count]) => ({ name, count }));
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify([...favorites]));
+      } catch (_) {}
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.has(id)) {
+        favorites.delete(id);
+        showToast('Removed from Favorites');
+      } else {
+        favorites.add(id);
+        showToast('Added to Favorites', 'success');
+      }
+      saveFavorites();
+      updateCounts();
+      renderGallery();
+      if (!lightboxModal.classList.contains('hidden') && currentLightboxIndex >= 0) {
+        updateLightboxFavState(currentFilteredList[currentLightboxIndex]);
+      }
+    }
+
+    function updateCounts() {
+      const all = getNormalizedWallpapers();
+      countAll.textContent = all.length;
+      countFavorites.textContent = all.filter((w) => favorites.has(w.id)).length;
+    }
+
+    // =========================================================================
+    // Render Navigation (Sidebar Folders + Top Chip Bar)
+    // =========================================================================
+    function renderNavigation() {
+      const all = getNormalizedWallpapers();
+      const folders = getFolders(all);
+      updateCounts();
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        const isActive = btn.dataset.nav === activeFolder;
+        btn.classList.toggle('bg-yt-elevated', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('hover:bg-yt-surface', !isActive);
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.nav === activeFolder;
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('text-yt-muted', !isActive);
+      });
+
+      sidebarFolders.innerHTML = '';
+      if (folders.length === 0) {
+        sidebarFolders.innerHTML = `<p class="sidebar-label px-3 py-2 text-xs text-yt-muted">No folders yet</p>`;
+      } else {
+        for (const folder of folders) {
+          const isActive = activeFolder === folder.name;
+          const btn = document.createElement('button');
+          btn.className = `ripple-container w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${isActive ? 'bg-yt-elevated text-white' : 'text-yt-text hover:bg-yt-surface'}`;
+          btn.innerHTML = `
+            <span class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 shrink-0 ${isActive ? 'text-yt-accent' : 'text-yt-muted'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+              </svg>
+              <span class="sidebar-label truncate">${escapeHtml(folder.name)}</span>
+            </span>
+            <span class="sidebar-label text-xs text-yt-muted bg-yt-bg/80 px-2 py-0.5 rounded-full">${folder.count}</span>
+          `;
+          btn.addEventListener('click', () => selectFolder(folder.name));
+          sidebarFolders.appendChild(btn);
+        }
+      }
+
+      chipBar.innerHTML = '';
+      const chips = [
+        { id: 'all', name: 'All' },
+        { id: 'favorites', name: 'Favorites' },
+        ...folders.map((f) => ({ id: f.name, name: f.name }))
+      ];
+
+      chips.forEach((chip) => {
+        const isActive = activeFolder === chip.id;
+        const el = document.createElement('button');
+        el.className = `ripple-container shrink-0 h-8 px-3.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+          isActive
+            ? 'bg-yt-text text-[#0f0f0f]'
+            : 'bg-yt-elevated text-yt-text hover:bg-yt-hover'
+        }`;
+        el.textContent = chip.name;
+        el.addEventListener('click', () => selectFolder(chip.id));
+        chipBar.appendChild(el);
+      });
+
+      if (sidebarCollapsed && window.innerWidth >= 1024) {
+        applySidebarCollapsedUI(true);
+      }
+    }
+
+    function selectFolder(folderId) {
+      activeFolder = folderId;
+      closeMobileDrawer();
+      renderNavigation();
+      renderGallery();
+    }
+
+    // =========================================================================
+    // Render Gallery Grid / List
+    // =========================================================================
+    function renderGallery() {
+      const all = getNormalizedWallpapers();
+      const q = searchQuery.trim().toLowerCase();
+
+      currentFilteredList = all.filter((wp) => {
+        if (activeFolder === 'favorites' && !favorites.has(wp.id)) return false;
+        if (activeFolder !== 'all' && activeFolder !== 'favorites' && wp.folder !== activeFolder) return false;
+
+        if (!q) return true;
+        return (
+          wp.title.toLowerCase().includes(q) ||
+          wp.folder.toLowerCase().includes(q)
+        );
+      });
+
+      if (activeFolder === 'all') {
+        sectionTitle.textContent = 'All Photos';
+        sectionSubtitle.textContent = 'Your personal wallpaper collection';
+      } else if (activeFolder === 'favorites') {
+        sectionTitle.textContent = 'Favorites';
+        sectionSubtitle.textContent = 'Saved locally in your browser';
+      } else {
+        sectionTitle.textContent = activeFolder;
+        sectionSubtitle.textContent = `${currentFilteredList.length} photo${currentFilteredList.length === 1 ? '' : 's'} in folder`;
+      }
+
+      resultsCount.textContent = `${currentFilteredList.length} item${currentFilteredList.length === 1 ? '' : 's'}`;
+
+      galleryContainer.className = isCompactView
+        ? 'flex flex-col gap-3'
+        : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5';
+
+      galleryContainer.innerHTML = '';
+
+      if (currentFilteredList.length === 0) {
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+
+        if (all.length === 0) {
+          emptyTitle.textContent = 'No photos added yet';
+          emptyDesc.innerHTML = 'Edit <code class="text-yt-accent">MY_WALLPAPERS</code> inside <code class="text-yt-accent">index.html</code> to add your own image paths or URLs, titles, and folders.';
+          resetFiltersBtn.classList.add('hidden');
+        } else {
+          emptyTitle.textContent = 'No matching photos';
+          emptyDesc.textContent = 'Try clearing your search or switching to another folder.';
+          resetFiltersBtn.classList.remove('hidden');
+        }
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      emptyState.classList.remove('flex');
+
+      currentFilteredList.forEach((wp, idx) => {
+        const isFav = favorites.has(wp.id);
+        const card = document.createElement('article');
+        card.style.animationDelay = `${Math.min(idx * 45, 360)}ms`;
+
+        if (isCompactView) {
+          card.className = 'wallpaper-card group bg-yt-card hover:bg-yt-surface border border-yt-border/60 rounded-2xl p-2.5 flex items-center gap-4 transition-all duration-200 cursor-pointer';
+          card.innerHTML = `
+            <div class="w-36 sm:w-44 aspect-video rounded-xl overflow-hidden bg-yt-surface shrink-0">
+              <img src="${escapeAttr(wp.url)}" alt="${escapeAttr(wp.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-sm sm:text-base font-medium text-white truncate">${escapeHtml(wp.title)}</h3>
+              <p class="text-xs text-yt-muted mt-0.5 truncate">${escapeHtml(wp.folder)} ${wp.resolution ? '• ' + escapeHtml(wp.resolution) : ''}</p>
+            </div>
+            <button data-fav-id="${escapeAttr(wp.id)}" class="fav-btn ripple-container shrink-0 w-9 h-9 rounded-full flex items-center justify-center hover:bg-yt-hover transition-colors mr-1" title="Toggle Favorite" aria-label="Toggle favorite">
+              <svg class="w-5 h-5 ${isFav ? 'text-[#ff4d6d] fill-current' : 'text-yt-muted'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" />
+              </svg>
+            </button>
+          `;
+        } else {
+          card.className = 'wallpaper-card group bg-yt-card hover:bg-yt-surface border border-yt-border/60 hover:border-yt-border rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/50 cursor-pointer';
+          card.innerHTML = `
+            <div class="relative aspect-video overflow-hidden bg-yt-surface">
+              <img src="${escapeAttr(wp.url)}" alt="${escapeAttr(wp.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
+              ${wp.resolution ? `<span class="absolute bottom-2 right-2 text-[11px] font-medium px-1.5 py-0.5 rounded bg-black/80 text-white/90">${escapeHtml(wp.resolution)}</span>` : ''}
+              <button data-fav-id="${escapeAttr(wp.id)}" class="fav-btn ripple-container absolute top-2 right-2 w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-xs flex items-center justify-center transition-all" title="Toggle Favorite" aria-label="Toggle favorite">
+                <svg class="w-4 h-4 ${isFav ? 'text-[#ff4d6d] fill-current' : 'text-white'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" />
+                </svg>
+              </button>
+            </div>
+            <div class="p-3.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-sm font-medium text-white truncate group-hover:text-yt-accent transition-colors">${escapeHtml(wp.title)}</h3>
+                <p class="text-xs text-yt-muted mt-0.5 truncate">${escapeHtml(wp.folder)}</p>
+              </div>
+            </div>
+          `;
+        }
+
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.fav-btn')) {
+            e.stopPropagation();
+            toggleFavorite(wp.id);
+            return;
+          }
+          openLightbox(idx);
+        });
+
+        galleryContainer.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // Lightbox Modal
+    // =========================================================================
+    function openLightbox(index) {
+      if (index < 0 || index >= currentFilteredList.length) return;
+      currentLightboxIndex = index;
+      const wp = currentFilteredList[index];
+
+      lightboxImg.src = wp.url;
+      lightboxImg.alt = wp.title;
+      lightboxTitle.textContent = wp.title;
+      lightboxFolder.textContent = wp.folder;
+      lightboxRes.textContent = wp.resolution || '';
+      lightboxRes.classList.toggle('hidden', !wp.resolution);
+
+      lightboxDownloadBtn.href = wp.url;
+      const cleanName = (wp.title || 'wallpaper').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      lightboxDownloadBtn.download = cleanName;
+
+      updateLightboxFavState(wp);
+
+      lightboxModal.classList.remove('hidden');
+      lightboxModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function updateLightboxFavState(wp) {
+      if (!wp) return;
+      const isFav = favorites.has(wp.id);
+      lightboxFavIcon.classList.toggle('text-[#ff4d6d]', isFav);
+      lightboxFavIcon.classList.toggle('fill-current', isFav);
+      lightboxFavLabel.textContent = isFav ? 'Favorited' : 'Favorite';
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.add('hidden');
+      lightboxModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function stepLightbox(dir) {
+      if (currentFilteredList.length === 0) return;
+      const nextIdx = (currentLightboxIndex + dir + currentFilteredList.length) % currentFilteredList.length;
+      openLightbox(nextIdx);
+    }
+
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    document.getElementById('lightboxPrev').addEventListener('click', () => stepLightbox(-1));
+    document.getElementById('lightboxNext').addEventListener('click', () => stepLightbox(1));
+    lightboxFavBtn.addEventListener('click', () => {
+      if (currentLightboxIndex >= 0) toggleFavorite(currentFilteredList[currentLightboxIndex].id);
+    });
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightboxModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') stepLightbox(-1);
+        if (e.key === 'ArrowRight') stepLightbox(1);
+      }
+    });
+
+    // =========================================================================
+    // Sidebar Collapse / Mobile Drawer
+    // =========================================================================
+    function applySidebarCollapsedUI(collapsed) {
+      sidebar.classList.toggle('lg:w-60', !collapsed);
+      sidebar.classList.toggle('lg:w-[72px]', collapsed);
+      sidebar.querySelectorAll('.sidebar-label').forEach((el) => {
+        el.classList.toggle('lg:hidden', collapsed);
+      });
+    }
+
+    function openMobileDrawer() {
+      sidebar.classList.remove('-translate-x-full');
+      drawerBackdrop.classList.remove('hidden');
+    }
+
+    function closeMobileDrawer() {
+      sidebar.classList.add('-translate-x-full');
+      drawerBackdrop.classList.add('hidden');
+    }
+
+    menuToggleBtn.addEventListener('click', () => {
+      if (window.innerWidth < 1024) {
+        if (sidebar.classList.contains('-translate-x-full')) openMobileDrawer();
+        else closeMobileDrawer();
+      } else {
+        sidebarCollapsed = !sidebarCollapsed;
+        applySidebarCollapsedUI(sidebarCollapsed);
+      }
+    });
+
+    document.getElementById('mobileFoldersBtn').addEventListener('click', openMobileDrawer);
+    drawerBackdrop.addEventListener('click', closeMobileDrawer);
+
+    document.querySelectorAll('[data-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => selectFolder(btn.dataset.nav));
+    });
+
+    // =========================================================================
+    // Search & View Toggle
+    // =========================================================================
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      clearSearchBtn.classList.toggle('hidden', !searchQuery);
+      renderGallery();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      renderGallery();
+      searchInput.focus();
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      selectFolder('all');
+    });
+
+    viewToggleBtn.addEventListener('click', () => {
+      isCompactView = !isCompactView;
+      viewIconGrid.classList.toggle('hidden', isCompactView);
+      viewIconList.classList.toggle('hidden', !isCompactView);
+      renderGallery();
+    });
+
+    // =========================================================================
+    // Safe HTML Escaping
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    // Initial Render
+    renderNavigation();
+    renderGallery();
+  </script>
+</body>
+</html>
