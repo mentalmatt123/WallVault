@@ -3,405 +3,577 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Wallpapers — Personal Dark Gallery</title>
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Roboto', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            yt: {
-              bg: '#0f0f0f',
-              surface: '#212121',
-              card: '#1a1a1a',
-              elevated: '#272727',
-              hover: '#3f3f3f',
-              border: '#303030',
-              text: '#f1f1f1',
-              muted: '#aaaaaa',
-              accent: '#3ea6ff',
-              red: '#ff0033',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Google Fonts: Roboto -->
+  <title>WallVault</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
-
   <style>
-    /* Base Dark Material styling */
+    :root {
+      --bg-app: #0f0f0f;
+      --bg-elevated: #181818;
+      --bg-surface: #212121;
+      --bg-surface-hover: #2c2c2c;
+      --bg-chip: #272727;
+      --bg-chip-active: #f1f1f1;
+      --text-primary: #f1f1f1;
+      --text-secondary: #aaaaaa;
+      --text-chip-active: #0f0f0f;
+      --accent: #3ea6ff;
+      --accent-soft: rgba(62, 166, 255, 0.16);
+      --border: rgba(255, 255, 255, 0.1);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --radius-card: 14px;
+      --radius-chip: 999px;
+      --radius-btn: 10px;
+      --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
       margin: 0;
       padding: 0;
-      background-color: #0f0f0f;
-      color: #f1f1f1;
-      font-family: 'Roboto', system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Custom subtle scrollbars */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0f0f0f;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #3f3f3f;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #555555;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    /* Top App Bar (YouTube / Material Dark) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 60px;
+      padding: 0 20px;
+      background: rgba(15, 15, 15, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
     }
 
-    /* Material Ripple Effect */
-    .ripple-container {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3ea6ff, #1d6fe8);
+      color: #09131f;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(62, 166, 255, 0.3);
+      transition: transform 0.25s var(--ease-out);
+    }
+
+    .brand:hover .brand-badge {
+      transform: scale(1.06) rotate(-2deg);
+    }
+
+    .search-wrap {
+      flex: 1;
+      max-width: 480px;
       position: relative;
-      overflow: hidden;
     }
-    .ripple-effect {
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 16px 0 38px;
+      border-radius: var(--radius-chip);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s var(--ease-out), background 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .search-input:focus {
+      background: var(--bg-surface-hover);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-icon {
       position: absolute;
-      border-radius: 50%;
-      transform: scale(0);
-      animation: rippleAnim 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-      background-color: rgba(255, 255, 255, 0.22);
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
       pointer-events: none;
-    }
-    @keyframes rippleAnim {
-      to {
-        transform: scale(4);
-        opacity: 0;
-      }
+      width: 16px;
+      height: 16px;
     }
 
-    /* Staggered Card Entrance Animation */
-    @keyframes cardFadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(18px) scale(0.97);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .wallpaper-card {
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-chip);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-out), background 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-surface-hover);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 56px;
+    }
+
+    /* Folder Breadcrumbs + Subfolder Chips */
+    .nav-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .crumb-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.18s var(--ease-out), color 0.18s var(--ease-out);
+    }
+
+    .crumb-btn:hover {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .crumb-btn.current {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .crumb-sep {
+      opacity: 0.5;
+      user-select: none;
+    }
+
+    .chips-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      height: 34px;
+      padding: 0 15px;
+      border-radius: var(--radius-chip);
+      border: 1px solid var(--border);
+      background: var(--bg-chip);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-out), background 0.2s var(--ease-out), color 0.2s var(--ease-out);
+    }
+
+    .chip:hover {
+      background: var(--bg-surface-hover);
+      transform: translateY(-1px);
+    }
+
+    .chip.active {
+      background: var(--bg-chip-active);
+      color: var(--text-chip-active);
+      border-color: var(--bg-chip-active);
+    }
+
+    /* Wallpaper Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: var(--shadow);
       opacity: 0;
-      animation: cardFadeUp 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      transform: translateY(14px) scale(0.985);
+      animation: cardIn 0.42s var(--ease-out) forwards;
+      animation-delay: calc(var(--i, 0) * 45ms);
+      transition: transform 0.25s var(--ease-out), border-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
     }
 
-    /* Modal / Lightbox Animations */
-    @keyframes modalZoomIn {
-      from {
-        opacity: 0;
-        transform: scale(0.92);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-    .animate-modal {
-      animation: modalZoomIn 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-    }
-
-    /* Toast Slide Animation */
-    @keyframes toastIn {
-      from {
-        opacity: 0;
-        transform: translateY(16px) scale(0.95);
-      }
+    @keyframes cardIn {
       to {
         opacity: 1;
         transform: translateY(0) scale(1);
       }
     }
-    .toast-item {
-      animation: toastIn 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.7);
     }
 
-    /* Drawer transition */
-    #sidebar {
-      transition: width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    .thumb-box {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #141414;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s var(--ease-out), filter 0.3s var(--ease-out);
+    }
+
+    .card:hover .thumb-box img {
+      transform: scale(1.04);
+    }
+
+    .res-pill {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(15, 15, 15, 0.82);
+      color: var(--text-primary);
+      font-size: 0.74rem;
+      font-weight: 500;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .missing-badge {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 16px;
+      text-align: center;
+      background: linear-gradient(160deg, #1b1f26, #121418);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+    }
+
+    .missing-badge.visible {
+      display: flex;
+    }
+
+    .missing-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .card-body {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 14px 14px;
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .card-meta {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .fav-btn {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-out), background 0.2s var(--ease-out), color 0.2s var(--ease-out);
+    }
+
+    .fav-btn:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+      transform: scale(1.08);
+    }
+
+    .fav-btn.active {
+      color: #ff4d6d;
+      background: rgba(255, 77, 109, 0.14);
+    }
+
+    /* Empty State */
+    .empty {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-card);
+    }
+
+    /* Fullscreen Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transition: opacity 0.25s var(--ease-out);
+    }
+
+    .lightbox.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .lightbox-panel {
+      position: relative;
+      max-width: min(1120px, 94vw);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+      transform: scale(0.96);
+      transition: transform 0.28s var(--ease-out);
+    }
+
+    .lightbox.open .lightbox-panel {
+      transform: scale(1);
+    }
+
+    .lightbox-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 74vh;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #0b0b0b;
+    }
+
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 4px;
+    }
+
+    .lightbox-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 500;
+    }
+
+    .lightbox-sub {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .lightbox-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 0 12px;
+        gap: 10px;
+      }
+      .brand-name {
+        display: none;
+      }
+      .container {
+        padding: 14px 12px 48px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
     }
   </style>
 </head>
-<body class="bg-yt-bg text-yt-text min-h-screen flex flex-col">
-
-  <!-- Top App Bar (YouTube / Material 3 inspired) -->
-  <header class="fixed top-0 left-0 right-0 h-14 bg-[#0f0f0f]/95 backdrop-blur-md border-b border-yt-border/60 z-40 flex items-center justify-between px-3 sm:px-4 gap-2 sm:gap-4">
-    <!-- Left: Menu + Logo -->
-    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-      <button id="menuToggleBtn" class="ripple-container w-10 h-10 rounded-full flex items-center justify-center hover:bg-yt-elevated transition-colors" aria-label="Toggle navigation menu" title="Menu">
-        <svg class="w-6 h-6 text-yt-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
-
-      <a href="#top" id="brandLogo" class="flex items-center gap-2 select-none group">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#3ea6ff] via-[#6c5ce7] to-[#ff4d8d] flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="18" height="18" rx="4" />
-            <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21" />
-          </svg>
-        </div>
-        <span class="font-bold text-lg tracking-tight hidden sm:inline">My<span class="text-yt-accent">Photos</span></span>
-      </a>
+<body>
+  <header class="topbar">
+    <div class="brand" id="homeBrand" title="WallVault Home">
+      <span class="brand-badge">WV</span>
+      <span class="brand-name">WallVault</span>
     </div>
 
-    <!-- Center: Pill-shaped Search Bar -->
-    <div class="flex-1 max-w-xl flex items-center">
-      <div class="relative w-full flex items-center">
-        <svg class="w-4 h-4 text-yt-muted absolute left-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-        </svg>
-        <input
-          id="searchInput"
-          type="text"
-          placeholder="Search your photos by title or folder path..."
-          class="w-full h-10 pl-11 pr-9 rounded-full bg-[#121212] border border-yt-border text-sm text-yt-text placeholder-yt-muted focus:outline-none focus:border-yt-accent transition-colors"
-        />
-        <button id="clearSearchBtn" class="hidden absolute right-2 w-7 h-7 rounded-full flex items-center justify-center text-yt-muted hover:text-white hover:bg-yt-elevated transition-colors" aria-label="Clear search">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="Search WallVault folders or wallpapers..."
+        autocomplete="off"
+      />
     </div>
 
-    <!-- Right: Density Toggle -->
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button id="viewToggleBtn" class="ripple-container w-10 h-10 rounded-full flex items-center justify-center hover:bg-yt-elevated transition-colors text-yt-text" title="Switch Grid / Compact View" aria-label="Toggle layout view">
-        <svg id="viewIconGrid" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-        <svg id="viewIconList" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <rect x="3" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="3" width="7" height="7" rx="1.5" />
-          <rect x="3" y="14" width="7" height="7" rx="1.5" />
-          <rect x="14" y="14" width="7" height="7" rx="1.5" />
-        </svg>
+    <div class="header-actions">
+      <button id="favFilterBtn" class="pill-btn" type="button">
+        <span>Favorites</span>
+        <span id="favCount">0</span>
       </button>
     </div>
   </header>
 
-  <!-- Mobile Drawer Backdrop -->
-  <div id="drawerBackdrop" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+  <main class="container">
+    <section class="nav-bar">
+      <nav class="breadcrumbs" id="breadcrumbs" aria-label="Folder path"></nav>
+      <div class="chips-row" id="folderChips" role="tablist" aria-label="Subfolders"></div>
+    </section>
 
-  <!-- Main Shell -->
-  <div class="flex flex-1 pt-14">
+    <section class="grid" id="galleryGrid" aria-live="polite"></section>
+  </main>
 
-    <!-- Side Navigation Drawer / Rail -->
-    <aside id="sidebar" class="fixed lg:sticky top-14 left-0 h-[calc(100vh-3.5rem)] w-64 bg-yt-bg border-r border-yt-border/60 z-40 lg:z-20 overflow-y-auto -translate-x-full lg:translate-x-0 px-2.5 py-3 shrink-0">
-      <div class="space-y-1">
-        <button data-nav="all" class="nav-item ripple-container w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors bg-yt-elevated text-white">
-          <span class="flex items-center gap-3">
-            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
-            </svg>
-            <span class="sidebar-label truncate">Home (All)</span>
-          </span>
-          <span id="countAll" class="sidebar-label text-xs text-yt-muted bg-yt-bg/80 px-2 py-0.5 rounded-full">0</span>
-        </button>
-
-        <button data-nav="favorites" class="nav-item ripple-container w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors text-yt-text hover:bg-yt-surface">
-          <span class="flex items-center gap-3">
-            <svg class="w-5 h-5 shrink-0 text-[#ff4d6d]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" />
-            </svg>
-            <span class="sidebar-label truncate">Favorites</span>
-          </span>
-          <span id="countFavorites" class="sidebar-label text-xs text-yt-muted bg-yt-bg/80 px-2 py-0.5 rounded-full">0</span>
-        </button>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Wallpaper preview">
+    <div class="lightbox-panel">
+      <div class="lightbox-stage">
+        <img id="lightboxImg" src="" alt="" />
       </div>
-
-      <div class="my-3 border-t border-yt-border/70"></div>
-
-      <div class="sidebar-label px-3 pb-2 text-xs font-medium uppercase tracking-wider text-yt-muted">
-        Folders
-      </div>
-      <div id="sidebarFolders" class="space-y-1"></div>
-
-      <div class="my-3 border-t border-yt-border/70 sidebar-label"></div>
-
-      <div class="sidebar-label px-2">
-        <div class="px-3 py-2.5 rounded-xl bg-yt-surface/70 border border-yt-border/50 text-[11px] leading-relaxed text-yt-muted">
-          Use <code class="text-yt-accent">path: ['PCB', 'OR Gate']</code> and <code class="text-yt-accent">baseUrl: '/images/PCB/orgate/'</code> inside <code class="text-yt-accent">MY_WALLPAPERS</code>.
+      <div class="lightbox-footer">
+        <div>
+          <h2 class="lightbox-title" id="lightboxTitle"></h2>
+          <p class="lightbox-sub" id="lightboxMeta"></p>
         </div>
-      </div>
-    </aside>
-
-    <!-- Main Content Area -->
-    <main class="flex-1 min-w-0 flex flex-col pb-20 lg:pb-8">
-
-      <!-- Sticky Category / Folder Chip Bar (YouTube style) -->
-      <div class="sticky top-14 z-10 bg-[#0f0f0f]/95 backdrop-blur-md border-b border-yt-border/40 px-4 py-3">
-        <div id="chipBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
-      </div>
-
-      <!-- Header Summary + Breadcrumb -->
-      <div class="px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div id="breadcrumbBar" class="flex flex-wrap items-center gap-1.5 text-xs text-yt-muted mb-1"></div>
-          <h1 id="sectionTitle" class="text-xl sm:text-2xl font-bold tracking-tight text-white">All Photos</h1>
-          <p id="sectionSubtitle" class="text-xs sm:text-sm text-yt-muted mt-0.5">Your personal wallpaper collection</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="resultsCount" class="text-xs font-medium text-yt-muted bg-yt-surface border border-yt-border px-3 py-1 rounded-full">0 items</span>
-        </div>
-      </div>
-
-      <!-- Subfolder Quick Cards (shown when browsing a folder that has subfolders) -->
-      <div id="subfoldersSection" class="hidden px-4 sm:px-6 pb-3">
-        <div class="text-xs font-medium uppercase tracking-wider text-yt-muted mb-2">Subfolders</div>
-        <div id="subfoldersGrid" class="flex flex-wrap gap-2.5"></div>
-      </div>
-
-      <!-- Wallpaper Grid / List Container -->
-      <section class="px-4 sm:px-6 py-2 flex-1">
-        <div id="galleryContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
-
-        <!-- Empty State -->
-        <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center px-4">
-          <div class="w-16 h-16 rounded-2xl bg-yt-surface border border-yt-border flex items-center justify-center mb-4 text-yt-muted">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <h3 id="emptyTitle" class="text-lg font-medium text-white">No photos yet</h3>
-          <p id="emptyDesc" class="text-sm text-yt-muted mt-1 max-w-md">
-            Edit <code class="text-yt-accent">MY_WALLPAPERS</code> inside <code class="text-yt-accent">index.html</code> to add your own image paths, titles, and nested folders.
-          </p>
-          <button id="resetFiltersBtn" class="ripple-container mt-4 px-5 py-2 rounded-full bg-yt-accent text-[#0f0f0f] font-medium text-sm hover:opacity-90 transition-opacity">
-            Reset Filters
-          </button>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- Mobile Bottom Navigation Bar -->
-  <nav class="lg:hidden fixed bottom-0 left-0 right-0 h-14 bg-[#0f0f0f]/95 backdrop-blur-md border-t border-yt-border z-30 flex items-center justify-around px-2">
-    <button data-nav="all" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-white px-5 py-1">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
-      </svg>
-      <span class="text-[10px] font-medium">Home</span>
-    </button>
-    <button data-nav="favorites" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-yt-muted px-5 py-1">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" />
-      </svg>
-      <span class="text-[10px] font-medium">Favorites</span>
-    </button>
-    <button id="mobileFoldersBtn" class="flex flex-col items-center justify-center gap-0.5 text-yt-muted px-5 py-1">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
-      </svg>
-      <span class="text-[10px] font-medium">Folders</span>
-    </button>
-  </nav>
-
-  <!-- Fullscreen Lightbox Modal -->
-  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/92 backdrop-blur-sm p-3 sm:p-6">
-    <!-- Close button -->
-    <button id="lightboxClose" class="ripple-container absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-yt-surface/90 hover:bg-yt-hover border border-yt-border flex items-center justify-center text-white transition-colors" aria-label="Close preview">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-      </svg>
-    </button>
-
-    <!-- Prev / Next Arrows -->
-    <button id="lightboxPrev" class="ripple-container absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-yt-surface/85 hover:bg-yt-hover border border-yt-border flex items-center justify-center text-white transition-colors" aria-label="Previous wallpaper">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-      </svg>
-    </button>
-
-    <button id="lightboxNext" class="ripple-container absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-yt-surface/85 hover:bg-yt-hover border border-yt-border flex items-center justify-center text-white transition-colors" aria-label="Next wallpaper">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-      </svg>
-    </button>
-
-    <!-- Lightbox Content Card -->
-    <div id="lightboxCard" class="animate-modal w-full max-w-5xl max-h-[92vh] bg-yt-card border border-yt-border rounded-2xl overflow-hidden shadow-2xl flex flex-col">
-      <div class="relative flex-1 bg-black flex items-center justify-center overflow-hidden min-h-[240px] max-h-[68vh]">
-        <img id="lightboxImg" src="" alt="" class="w-full h-full max-h-[68vh] object-contain select-none" />
-      </div>
-
-      <!-- Metadata & Actions Footer -->
-      <div class="p-4 sm:p-5 bg-yt-surface border-t border-yt-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 id="lightboxTitle" class="text-lg font-bold text-white truncate"></h2>
-            <span id="lightboxFolder" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-yt-elevated border border-yt-border text-yt-accent"></span>
-            <span id="lightboxRes" class="text-xs text-yt-muted bg-yt-bg px-2 py-0.5 rounded-full"></span>
-          </div>
-          <p id="lightboxUrl" class="text-[11px] text-yt-muted mt-1 truncate"></p>
-        </div>
-
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="lightboxFavBtn" class="ripple-container h-10 px-4 rounded-full bg-yt-elevated hover:bg-yt-hover border border-yt-border text-sm font-medium flex items-center gap-2 transition-colors">
-            <svg id="lightboxFavIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" />
-            </svg>
-            <span id="lightboxFavLabel">Favorite</span>
-          </button>
-
-          <a id="lightboxDownloadBtn" href="#" download="wallpaper" class="ripple-container h-10 px-5 rounded-full bg-yt-accent hover:opacity-90 text-[#0f0f0f] text-sm font-medium flex items-center gap-2 transition-opacity">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Download
-          </a>
+        <div class="lightbox-controls">
+          <button class="pill-btn" id="prevBtn" type="button">Prev</button>
+          <button class="pill-btn" id="nextBtn" type="button">Next</button>
+          <a class="pill-btn" id="openRawBtn" href="#" target="_blank" rel="noopener">Open Image</a>
+          <button class="pill-btn" id="closeLightboxBtn" type="button">Close</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed bottom-16 lg:bottom-5 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
-
   <script>
-    // =========================================================================
-    // YOUR PERSONAL WALLPAPERS & NESTED FOLDERS
-    // Each item supports:
-    // - path: ['PCB', 'OR Gate'] (nested folders from top to leaf)
-    // - baseUrl: '/images/PCB/orgate/' (folder base URL ending with '/')
-    // - file: 'schematic-1.png' (or provide full `url`)
-    // =========================================================================
     const MY_WALLPAPERS = [
       {
         id: 'pcb-and-1',
         title: 'AND Cycles',
         path: ['PCB', 'AND'],
-        baseUrl: '/images/PCB/AND/',
+        baseUrl: 'images/PCB/AND/',
         file: 'And-Cycles.png',
         resolution: '3840 × 2160'
       },
@@ -409,7 +581,7 @@
         id: 'pcb-led-1',
         title: 'LED Cycles',
         path: ['PCB', 'LED'],
-        baseUrl: '/images/PCB/LED/',
+        baseUrl: 'images/PCB/LED/',
         file: 'Led-Cycles.png',
         resolution: '3840 × 2160'
       },
@@ -417,7 +589,7 @@
         id: 'pcb-not-1',
         title: 'NOT Gate Cycles',
         path: ['PCB', 'NOT'],
-        baseUrl: '/images/PCB/NOT/',
+        baseUrl: 'images/PCB/NOT/',
         file: 'NotGate-Cycles.png',
         resolution: '3840 × 2160'
       },
@@ -425,7 +597,7 @@
         id: 'pcb-not-2',
         title: 'NOT Gate Cycles iPhone',
         path: ['PCB', 'NOT'],
-        baseUrl: '/images/PCB/NOT/',
+        baseUrl: 'images/PCB/NOT/',
         file: 'NotGate-Cycles-IPhone.png',
         resolution: '1170 × 2532'
       },
@@ -433,7 +605,7 @@
         id: 'pcb-not-3',
         title: 'NOT Gate Cycles Lightx',
         path: ['PCB', 'NOT'],
-        baseUrl: '/images/PCB/NOT/',
+        baseUrl: 'images/PCB/NOT/',
         file: 'NotGate-Cycles-Lightx.png',
         resolution: '3840 × 2160'
       },
@@ -441,687 +613,328 @@
         id: 'pcb-not-4',
         title: 'NOT Gate EEVEE',
         path: ['PCB', 'NOT'],
-        baseUrl: '/images/PCB/NOT/',
+        baseUrl: 'images/PCB/NOT/',
         file: 'NotGate-EEVEE.png',
         resolution: '3840 × 2160'
       }
     ];
 
-    // =========================================================================
-    // Application State
-    // =========================================================================
-    const STORAGE_FAVS_KEY = 'my_wallpapers_favorites_v2';
+    const FAVORITES_STORAGE_KEY = 'wallvault_favorites_v1';
 
-    // activeFolder can be 'all', 'favorites', or a path key like 'PCB' or 'PCB/OR Gate'
-    let activeFolder = 'all';
+    let currentPath = []; // [] = All / Root, ['PCB'] = inside PCB, ['PCB', 'AND'] = inside PCB/AND
     let searchQuery = '';
-    let isCompactView = false;
-    let sidebarCollapsed = false;
+    let onlyFavorites = false;
+    let visibleItems = [];
+    let activeLightboxIndex = -1;
+
     let favorites = new Set();
-    let currentFilteredList = [];
-    let currentLightboxIndex = -1;
-
     try {
-      const savedFavs = JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY) || '[]');
-      if (Array.isArray(savedFavs)) favorites = new Set(savedFavs);
+      const saved = JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) || '[]');
+      if (Array.isArray(saved)) favorites = new Set(saved);
     } catch (_) {}
-
-    // =========================================================================
-    // DOM References
-    // =========================================================================
-    const sidebar = document.getElementById('sidebar');
-    const drawerBackdrop = document.getElementById('drawerBackdrop');
-    const menuToggleBtn = document.getElementById('menuToggleBtn');
-    const sidebarFolders = document.getElementById('sidebarFolders');
-    const chipBar = document.getElementById('chipBar');
-    const breadcrumbBar = document.getElementById('breadcrumbBar');
-    const subfoldersSection = document.getElementById('subfoldersSection');
-    const subfoldersGrid = document.getElementById('subfoldersGrid');
-    const galleryContainer = document.getElementById('galleryContainer');
-    const emptyState = document.getElementById('emptyState');
-    const emptyTitle = document.getElementById('emptyTitle');
-    const emptyDesc = document.getElementById('emptyDesc');
-    const sectionTitle = document.getElementById('sectionTitle');
-    const sectionSubtitle = document.getElementById('sectionSubtitle');
-    const resultsCount = document.getElementById('resultsCount');
-    const countAll = document.getElementById('countAll');
-    const countFavorites = document.getElementById('countFavorites');
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
-    const viewToggleBtn = document.getElementById('viewToggleBtn');
-    const viewIconGrid = document.getElementById('viewIconGrid');
-    const viewIconList = document.getElementById('viewIconList');
-    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
-
-    // Lightbox DOM
-    const lightboxModal = document.getElementById('lightboxModal');
-    const lightboxImg = document.getElementById('lightboxImg');
-    const lightboxTitle = document.getElementById('lightboxTitle');
-    const lightboxFolder = document.getElementById('lightboxFolder');
-    const lightboxRes = document.getElementById('lightboxRes');
-    const lightboxUrl = document.getElementById('lightboxUrl');
-    const lightboxFavBtn = document.getElementById('lightboxFavBtn');
-    const lightboxFavIcon = document.getElementById('lightboxFavIcon');
-    const lightboxFavLabel = document.getElementById('lightboxFavLabel');
-    const lightboxDownloadBtn = document.getElementById('lightboxDownloadBtn');
-
-    // Toast DOM
-    const toastContainer = document.getElementById('toastContainer');
-
-    // =========================================================================
-    // Fallback Artwork SVG (Data URI) when local image file is missing
-    // =========================================================================
-    function createFallbackArtwork(title, folderTrail, urlPath) {
-      const safeTitle = String(title || 'Photo').slice(0, 38);
-      const safeTrail = String(folderTrail || 'Folder').slice(0, 48);
-      const safePath = String(urlPath || '').slice(0, 56);
-
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
-        <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#141923"/>
-            <stop offset="55%" stop-color="#1e2536"/>
-            <stop offset="100%" stop-color="#10131a"/>
-          </linearGradient>
-          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(62,166,255,0.08)" stroke-width="1"/>
-          </pattern>
-        </defs>
-        <rect width="1280" height="720" fill="url(#bg)"/>
-        <rect width="1280" height="720" fill="url(#grid)"/>
-        <circle cx="640" cy="270" r="88" fill="rgba(62,166,255,0.12)" stroke="rgba(62,166,255,0.35)" stroke-width="2"/>
-        <path d="M606 270h68M640 236v68" stroke="#3ea6ff" stroke-width="4" stroke-linecap="round"/>
-        <text x="640" y="415" text-anchor="middle" fill="#f1f1f1" font-family="Roboto, sans-serif" font-size="34" font-weight="700">${escapeXml(safeTitle)}</text>
-        <text x="640" y="458" text-anchor="middle" fill="#3ea6ff" font-family="Roboto, sans-serif" font-size="22" font-weight="500">${escapeXml(safeTrail)}</text>
-        <text x="640" y="502" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="18">${escapeXml(safePath)}</text>
-      </svg>`;
-
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-    }
-
-    function escapeXml(str) {
-      return String(str || '').replace(/[<>&'"]/g, (c) => ({
-        '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
-      }[c]));
-    }
-
-    // =========================================================================
-    // Toast Notification Helper
-    // =========================================================================
-    function showToast(message, type = 'info') {
-      const toast = document.createElement('div');
-      const borderColor = type === 'error' ? 'border-red-500/50' : type === 'success' ? 'border-yt-accent/60' : 'border-yt-border';
-      toast.className = `toast-item pointer-events-auto bg-yt-elevated border ${borderColor} text-white text-sm px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2`;
-      toast.textContent = message;
-      toastContainer.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(10px)';
-        setTimeout(() => toast.remove(), 260);
-      }, 2400);
-    }
-
-    // =========================================================================
-    // Material Ripple Effect (Event Delegation)
-    // =========================================================================
-    document.addEventListener('pointerdown', (e) => {
-      const target = e.target.closest('.ripple-container');
-      if (!target) return;
-      const rect = target.getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height);
-      const ripple = document.createElement('span');
-      ripple.className = 'ripple-effect';
-      ripple.style.width = ripple.style.height = `${size}px`;
-      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-      target.appendChild(ripple);
-      ripple.addEventListener('animationend', () => ripple.remove());
-    });
-
-    // =========================================================================
-    // Path & URL Normalization Helpers
-    // =========================================================================
-    function resolveWallpaperUrl(wp) {
-      if (wp.url) {
-        if (wp.url.endsWith('/') && wp.file) {
-          return `${wp.url}${String(wp.file).replace(/^\/+/, '')}`;
-        }
-        return wp.url;
-      }
-      const base = String(wp.baseUrl || '').replace(/\/?$/, '/');
-      const file = String(wp.file || '').replace(/^\/+/, '');
-      return `${base}${file}`;
-    }
-
-    function getNormalizedWallpapers() {
-      return (Array.isArray(MY_WALLPAPERS) ? MY_WALLPAPERS : []).map((wp, index) => {
-        const rawSegments = Array.isArray(wp.path) && wp.path.length > 0
-          ? wp.path
-          : (wp.folder ? String(wp.folder).split('/').filter(Boolean) : ['General']);
-
-        const segments = rawSegments.map((s) => String(s).trim()).filter(Boolean);
-        const finalSegments = segments.length > 0 ? segments : ['General'];
-        const pathKey = finalSegments.join('/');
-        const trail = finalSegments.join(' / ');
-        const resolvedUrl = resolveWallpaperUrl(wp);
-
-        return {
-          id: wp.id || `wp-${index}-${encodeURIComponent(wp.file || wp.url || wp.title || index)}`,
-          title: wp.title || `Untitled Photo ${index + 1}`,
-          segments: finalSegments,
-          pathKey,
-          trail,
-          folder: finalSegments[finalSegments.length - 1],
-          url: resolvedUrl,
-          fallbackUrl: createFallbackArtwork(wp.title || `Untitled Photo ${index + 1}`, trail, resolvedUrl),
-          resolution: wp.resolution || ''
-        };
-      });
-    }
-
-    // Collect every prefix folder path (e.g. 'PCB' and 'PCB/OR Gate') with item counts
-    function getFolderHierarchy(items) {
-      const pathCounts = new Map();
-      for (const item of items) {
-        let prefix = '';
-        for (let i = 0; i < item.segments.length; i++) {
-          prefix = i === 0 ? item.segments[0] : `${prefix}/${item.segments[i]}`;
-          pathCounts.set(prefix, (pathCounts.get(prefix) || 0) + 1);
-        }
-      }
-      return [...pathCounts.entries()].map(([pathKey, count]) => {
-        const parts = pathKey.split('/');
-        return {
-          pathKey,
-          name: parts[parts.length - 1],
-          depth: parts.length - 1,
-          count
-        };
-      });
-    }
-
-    // Find immediate child subfolder pathKeys under a given folder key (or top-level if key === 'all')
-    function getDirectSubfolders(items, parentKey) {
-      const prefix = parentKey === 'all' ? '' : `${parentKey}/`;
-      const baseDepth = parentKey === 'all' ? 0 : parentKey.split('/').length;
-      const children = new Map();
-
-      for (const item of items) {
-        if (parentKey === 'all') {
-          const top = item.segments[0];
-          children.set(top, (children.get(top) || 0) + 1);
-        } else if (item.pathKey.startsWith(prefix)) {
-          const parts = item.pathKey.split('/');
-          if (parts.length > baseDepth) {
-            const childKey = parts.slice(0, baseDepth + 1).join('/');
-            children.set(childKey, (children.get(childKey) || 0) + 1);
-          }
-        }
-      }
-
-      return [...children.entries()].map(([pathKey, count]) => ({
-        pathKey,
-        name: pathKey.split('/').pop(),
-        count
-      }));
-    }
 
     function saveFavorites() {
       try {
-        localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify([...favorites]));
+        localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify([...favorites]));
       } catch (_) {}
+      updateFavBadge();
     }
 
-    function toggleFavorite(id) {
-      if (favorites.has(id)) {
-        favorites.delete(id);
-        showToast('Removed from Favorites');
-      } else {
-        favorites.add(id);
-        showToast('Added to Favorites', 'success');
-      }
-      saveFavorites();
-      updateCounts();
-      renderGallery();
-      if (!lightboxModal.classList.contains('hidden') && currentLightboxIndex >= 0) {
-        updateLightboxFavState(currentFilteredList[currentLightboxIndex]);
-      }
+    function updateFavBadge() {
+      document.getElementById('favCount').textContent = String(favorites.size);
     }
 
-    function updateCounts() {
-      const all = getNormalizedWallpapers();
-      countAll.textContent = all.length;
-      countFavorites.textContent = all.filter((w) => favorites.has(w.id)).length;
+    function resolveImageUrl(item) {
+      const base = (item.baseUrl || '').replace(/\/?$/, '/');
+      return `${base}${item.file || ''}`;
     }
 
-    // =========================================================================
-    // Render Navigation (Sidebar Folders + Top Chip Bar)
-    // =========================================================================
-    function renderNavigation() {
-      const all = getNormalizedWallpapers();
-      const hierarchy = getFolderHierarchy(all);
-      updateCounts();
+    function startsWithPath(itemPath, prefixPath) {
+      if (!prefixPath.length) return true;
+      if (!Array.isArray(itemPath) || itemPath.length < prefixPath.length) return false;
+      return prefixPath.every((seg, idx) => itemPath[idx] === seg);
+    }
 
-      document.querySelectorAll('.nav-item').forEach((btn) => {
-        const isActive = btn.dataset.nav === activeFolder;
-        btn.classList.toggle('bg-yt-elevated', isActive);
-        btn.classList.toggle('text-white', isActive);
-        btn.classList.toggle('hover:bg-yt-surface', !isActive);
-      });
-
-      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
-        const isActive = btn.dataset.nav === activeFolder;
-        btn.classList.toggle('text-white', isActive);
-        btn.classList.toggle('text-yt-muted', !isActive);
-      });
-
-      sidebarFolders.innerHTML = '';
-      if (hierarchy.length === 0) {
-        sidebarFolders.innerHTML = `<p class="sidebar-label px-3 py-2 text-xs text-yt-muted">No folders yet</p>`;
-      } else {
-        for (const folder of hierarchy) {
-          const isActive = activeFolder === folder.pathKey;
-          const indentStyle = folder.depth > 0 ? `padding-left: ${12 + folder.depth * 14}px;` : '';
-          const btn = document.createElement('button');
-          btn.style = indentStyle;
-          btn.className = `ripple-container w-full flex items-center justify-between pr-3 py-2 rounded-xl text-sm font-medium transition-colors ${isActive ? 'bg-yt-elevated text-white' : 'text-yt-text hover:bg-yt-surface'}`;
-          btn.innerHTML = `
-            <span class="flex items-center gap-2.5 min-w-0">
-              <svg class="w-4 h-4 shrink-0 ${isActive ? 'text-yt-accent' : 'text-yt-muted'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
-              </svg>
-              <span class="sidebar-label truncate">${escapeHtml(folder.name)}</span>
-            </span>
-            <span class="sidebar-label text-xs text-yt-muted bg-yt-bg/80 px-2 py-0.5 rounded-full">${folder.count}</span>
-          `;
-          btn.addEventListener('click', () => selectFolder(folder.pathKey));
-          sidebarFolders.appendChild(btn);
+    function getNextFolderOptions() {
+      const nextSet = new Set();
+      for (const item of MY_WALLPAPERS) {
+        if (!Array.isArray(item.path)) continue;
+        if (currentPath.length === 0 && item.path.length >= 1) {
+          nextSet.add(item.path[0]);
+        } else if (
+          currentPath.length > 0 &&
+          startsWithPath(item.path, currentPath) &&
+          item.path.length > currentPath.length
+        ) {
+          nextSet.add(item.path[currentPath.length]);
         }
       }
+      return [...nextSet];
+    }
 
-      chipBar.innerHTML = '';
-      const chips = [
-        { id: 'all', name: 'All' },
-        { id: 'favorites', name: 'Favorites' },
-        ...hierarchy.map((f) => ({ id: f.pathKey, name: f.depth > 0 ? `${f.name} (${f.pathKey})` : f.name }))
-      ];
+    function renderBreadcrumbs() {
+      const nav = document.getElementById('breadcrumbs');
+      nav.innerHTML = '';
 
-      chips.forEach((chip) => {
-        const isActive = activeFolder === chip.id;
-        const el = document.createElement('button');
-        el.className = `ripple-container shrink-0 h-8 px-3.5 rounded-lg text-sm font-medium transition-all duration-200 ${
-          isActive
-            ? 'bg-yt-text text-[#0f0f0f]'
-            : 'bg-yt-elevated text-yt-text hover:bg-yt-hover'
-        }`;
-        el.textContent = chip.name;
-        el.addEventListener('click', () => selectFolder(chip.id));
-        chipBar.appendChild(el);
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `crumb-btn ${currentPath.length === 0 ? 'current' : ''}`;
+      allBtn.textContent = 'WallVault';
+      allBtn.addEventListener('click', () => {
+        currentPath = [];
+        renderAll();
       });
+      nav.appendChild(allBtn);
 
-      if (sidebarCollapsed && window.innerWidth >= 1024) {
-        applySidebarCollapsedUI(true);
-      }
-    }
-
-    function selectFolder(folderId) {
-      activeFolder = folderId;
-      closeMobileDrawer();
-      renderNavigation();
-      renderGallery();
-    }
-
-    // =========================================================================
-    // Breadcrumbs & Subfolder Pills
-    // =========================================================================
-    function renderBreadcrumbsAndSubfolders(allItems) {
-      breadcrumbBar.innerHTML = '';
-
-      const homeCrumb = document.createElement('button');
-      homeCrumb.className = `hover:text-white transition-colors ${activeFolder === 'all' ? 'text-yt-accent font-medium' : ''}`;
-      homeCrumb.textContent = 'All Photos';
-      homeCrumb.addEventListener('click', () => selectFolder('all'));
-      breadcrumbBar.appendChild(homeCrumb);
-
-      if (activeFolder === 'favorites') {
+      currentPath.forEach((segment, idx) => {
         const sep = document.createElement('span');
+        sep.className = 'crumb-sep';
         sep.textContent = '/';
-        breadcrumbBar.appendChild(sep);
+        nav.appendChild(sep);
 
-        const favCrumb = document.createElement('span');
-        favCrumb.className = 'text-yt-accent font-medium';
-        favCrumb.textContent = 'Favorites';
-        breadcrumbBar.appendChild(favCrumb);
-      } else if (activeFolder !== 'all') {
-        const parts = activeFolder.split('/');
-        let built = '';
-        parts.forEach((part, idx) => {
-          const sep = document.createElement('span');
-          sep.textContent = '/';
-          breadcrumbBar.appendChild(sep);
-
-          built = idx === 0 ? part : `${built}/${part}`;
-          const targetKey = built;
-          const crumb = document.createElement('button');
-          const isLast = idx === parts.length - 1;
-          crumb.className = isLast ? 'text-yt-accent font-medium' : 'hover:text-white transition-colors';
-          crumb.textContent = part;
-          crumb.addEventListener('click', () => selectFolder(targetKey));
-          breadcrumbBar.appendChild(crumb);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `crumb-btn ${idx === currentPath.length - 1 ? 'current' : ''}`;
+        btn.textContent = segment;
+        btn.addEventListener('click', () => {
+          currentPath = currentPath.slice(0, idx + 1);
+          renderAll();
         });
-      }
-
-      // Render direct subfolders when viewing 'all' or a specific folder
-      subfoldersGrid.innerHTML = '';
-      if (activeFolder !== 'favorites') {
-        const subs = getDirectSubfolders(allItems, activeFolder);
-        if (subs.length > 0) {
-          subfoldersSection.classList.remove('hidden');
-          subs.forEach((sub) => {
-            const btn = document.createElement('button');
-            btn.className = 'ripple-container flex items-center gap-2 px-3.5 py-2 rounded-xl bg-yt-surface hover:bg-yt-elevated border border-yt-border/70 text-xs sm:text-sm font-medium text-yt-text transition-colors';
-            btn.innerHTML = `
-              <svg class="w-4 h-4 text-yt-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
-              </svg>
-              <span>${escapeHtml(sub.name)}</span>
-              <span class="text-xs text-yt-muted bg-yt-bg/80 px-1.5 py-0.2 rounded-full">${sub.count}</span>
-            `;
-            btn.addEventListener('click', () => selectFolder(sub.pathKey));
-            subfoldersGrid.appendChild(btn);
-          });
-        } else {
-          subfoldersSection.classList.add('hidden');
-        }
-      } else {
-        subfoldersSection.classList.add('hidden');
-      }
+        nav.appendChild(btn);
+      });
     }
 
-    // =========================================================================
-    // Render Gallery Grid / List
-    // =========================================================================
-    function renderGallery() {
-      const all = getNormalizedWallpapers();
+    function renderFolderChips() {
+      const chipsRow = document.getElementById('folderChips');
+      chipsRow.innerHTML = '';
+
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      const isRootAll = currentPath.length === 0;
+      allChip.className = `chip ${isRootAll ? 'active' : ''}`;
+      allChip.textContent = isRootAll ? 'All' : `All in ${currentPath[currentPath.length - 1]}`;
+      allChip.addEventListener('click', () => {
+        if (currentPath.length === 0) {
+          renderAll();
+        } else {
+          // Stay in current folder showing all items under it
+          renderGallery();
+        }
+      });
+      chipsRow.appendChild(allChip);
+
+      const subfolders = getNextFolderOptions();
+      subfolders.forEach((folderName) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip';
+        chip.textContent = folderName;
+        chip.addEventListener('click', () => {
+          currentPath = [...currentPath, folderName];
+          renderAll();
+        });
+        chipsRow.appendChild(chip);
+      });
+    }
+
+    function getFilteredWallpapers() {
       const q = searchQuery.trim().toLowerCase();
 
-      renderBreadcrumbsAndSubfolders(all);
+      return MY_WALLPAPERS.filter((item) => {
+        if (onlyFavorites && !favorites.has(item.id)) return false;
 
-      currentFilteredList = all.filter((wp) => {
-        if (activeFolder === 'favorites' && !favorites.has(wp.id)) return false;
-        if (activeFolder !== 'all' && activeFolder !== 'favorites') {
-          const matchesExactOrDescendant =
-            wp.pathKey === activeFolder || wp.pathKey.startsWith(`${activeFolder}/`);
-          if (!matchesExactOrDescendant) return false;
+        if (!q && !startsWithPath(item.path, currentPath)) {
+          return false;
         }
 
-        if (!q) return true;
-        return (
-          wp.title.toLowerCase().includes(q) ||
-          wp.trail.toLowerCase().includes(q) ||
-          wp.url.toLowerCase().includes(q)
-        );
+        if (q) {
+          const hay = [
+            item.title,
+            item.file,
+            item.resolution,
+            ...(item.path || [])
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+
+        return true;
       });
+    }
 
-      if (activeFolder === 'all') {
-        sectionTitle.textContent = 'All Photos';
-        sectionSubtitle.textContent = 'Your personal wallpaper collection';
-      } else if (activeFolder === 'favorites') {
-        sectionTitle.textContent = 'Favorites';
-        sectionSubtitle.textContent = 'Saved locally in your browser';
-      } else {
-        const lastPart = activeFolder.split('/').pop();
-        sectionTitle.textContent = lastPart;
-        sectionSubtitle.textContent = `Folder path: ${activeFolder.replace(/\//g, ' / ')}`;
-      }
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      visibleItems = getFilteredWallpapers();
+      grid.innerHTML = '';
 
-      resultsCount.textContent = `${currentFilteredList.length} item${currentFilteredList.length === 1 ? '' : 's'}`;
-
-      galleryContainer.className = isCompactView
-        ? 'flex flex-col gap-3'
-        : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5';
-
-      galleryContainer.innerHTML = '';
-
-      if (currentFilteredList.length === 0) {
-        emptyState.classList.remove('hidden');
-        emptyState.classList.add('flex');
-
-        if (all.length === 0) {
-          emptyTitle.textContent = 'No photos added yet';
-          emptyDesc.innerHTML = 'Edit <code class="text-yt-accent">MY_WALLPAPERS</code> inside <code class="text-yt-accent">index.html</code> to add your own image paths, titles, and nested folders.';
-          resetFiltersBtn.classList.add('hidden');
-        } else {
-          emptyTitle.textContent = 'No matching photos';
-          emptyDesc.textContent = 'Try clearing your search or switching to another folder.';
-          resetFiltersBtn.classList.remove('hidden');
-        }
+      if (!visibleItems.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'No wallpapers match your current folder or search filter.';
+        grid.appendChild(empty);
         return;
       }
 
-      emptyState.classList.add('hidden');
-      emptyState.classList.remove('flex');
+      visibleItems.forEach((item, index) => {
+        const imgUrl = resolveImageUrl(item);
+        const pathLabel = Array.isArray(item.path) ? item.path.join(' / ') : 'WallVault';
+        const isFav = favorites.has(item.id);
 
-      currentFilteredList.forEach((wp, idx) => {
-        const isFav = favorites.has(wp.id);
         const card = document.createElement('article');
-        card.style.animationDelay = `${Math.min(idx * 45, 360)}ms`;
+        card.className = 'card';
+        card.style.setProperty('--i', String(index));
 
-        if (isCompactView) {
-          card.className = 'wallpaper-card group bg-yt-card hover:bg-yt-surface border border-yt-border/60 rounded-2xl p-2.5 flex items-center gap-4 transition-all duration-200 cursor-pointer';
-          card.innerHTML = `
-            <div class="w-36 sm:w-44 aspect-video rounded-xl overflow-hidden bg-yt-surface shrink-0">
-              <img src="${escapeAttr(wp.url)}" data-fallback="${escapeAttr(wp.fallbackUrl)}" alt="${escapeAttr(wp.title)}" loading="lazy" class="wp-thumb w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-            </div>
-            <div class="flex-1 min-w-0">
-              <h3 class="text-sm sm:text-base font-medium text-white truncate">${escapeHtml(wp.title)}</h3>
-              <p class="text-xs text-yt-muted mt-0.5 truncate">${escapeHtml(wp.trail)} ${wp.resolution ? '• ' + escapeHtml(wp.resolution) : ''}</p>
-              <p class="text-[11px] text-yt-muted/70 mt-0.5 truncate font-mono">${escapeHtml(wp.url)}</p>
-            </div>
-            <button data-fav-id="${escapeAttr(wp.id)}" class="fav-btn ripple-container shrink-0 w-9 h-9 rounded-full flex items-center justify-center hover:bg-yt-hover transition-colors mr-1" title="Toggle Favorite" aria-label="Toggle favorite">
-              <svg class="w-5 h-5 ${isFav ? 'text-[#ff4d6d] fill-current' : 'text-yt-muted'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" />
-              </svg>
-            </button>
-          `;
-        } else {
-          card.className = 'wallpaper-card group bg-yt-card hover:bg-yt-surface border border-yt-border/60 hover:border-yt-border rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/50 cursor-pointer';
-          card.innerHTML = `
-            <div class="relative aspect-video overflow-hidden bg-yt-surface">
-              <img src="${escapeAttr(wp.url)}" data-fallback="${escapeAttr(wp.fallbackUrl)}" alt="${escapeAttr(wp.title)}" loading="lazy" class="wp-thumb w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
-              ${wp.resolution ? `<span class="absolute bottom-2 right-2 text-[11px] font-medium px-1.5 py-0.5 rounded bg-black/80 text-white/90">${escapeHtml(wp.resolution)}</span>` : ''}
-              <button data-fav-id="${escapeAttr(wp.id)}" class="fav-btn ripple-container absolute top-2 right-2 w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-xs flex items-center justify-center transition-all" title="Toggle Favorite" aria-label="Toggle favorite">
-                <svg class="w-4 h-4 ${isFav ? 'text-[#ff4d6d] fill-current' : 'text-white'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" />
-                </svg>
-              </button>
-            </div>
-            <div class="p-3.5 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <h3 class="text-sm font-medium text-white truncate group-hover:text-yt-accent transition-colors">${escapeHtml(wp.title)}</h3>
-                <p class="text-xs text-yt-muted mt-0.5 truncate">${escapeHtml(wp.trail)}</p>
-              </div>
-            </div>
-          `;
-        }
+        const thumbBox = document.createElement('div');
+        thumbBox.className = 'thumb-box';
+        thumbBox.addEventListener('click', () => openLightbox(index));
 
-        const imgEl = card.querySelector('.wp-thumb');
-        imgEl.addEventListener('error', () => {
-          if (imgEl.dataset.fallback && imgEl.src !== imgEl.dataset.fallback) {
-            imgEl.src = imgEl.dataset.fallback;
-          }
-        }, { once: true });
+        const img = document.createElement('img');
+        img.src = imgUrl;
+        img.alt = item.title;
+        img.loading = 'lazy';
 
-        card.addEventListener('click', (e) => {
-          if (e.target.closest('.fav-btn')) {
-            e.stopPropagation();
-            toggleFavorite(wp.id);
-            return;
-          }
-          openLightbox(idx);
+        const missing = document.createElement('div');
+        missing.className = 'missing-badge';
+        missing.innerHTML = `
+          <span>Image not found</span>
+          <span class="missing-path">${imgUrl}</span>
+        `;
+
+        img.addEventListener('error', () => {
+          img.style.display = 'none';
+          missing.classList.add('visible');
         });
 
-        galleryContainer.appendChild(card);
+        thumbBox.appendChild(img);
+        thumbBox.appendChild(missing);
+
+        if (item.resolution) {
+          const res = document.createElement('span');
+          res.className = 'res-pill';
+          res.textContent = item.resolution;
+          thumbBox.appendChild(res);
+        }
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+
+        const info = document.createElement('div');
+        const h3 = document.createElement('h3');
+        h3.className = 'card-title';
+        h3.textContent = item.title;
+
+        const meta = document.createElement('p');
+        meta.className = 'card-meta';
+        meta.textContent = `${pathLabel} · ${item.file}`;
+
+        info.appendChild(h3);
+        info.appendChild(meta);
+
+        const favBtn = document.createElement('button');
+        favBtn.type = 'button';
+        favBtn.className = `fav-btn ${isFav ? 'active' : ''}`;
+        favBtn.title = isFav ? 'Remove from favorites' : 'Save to favorites';
+        favBtn.setAttribute('aria-label', favBtn.title);
+        favBtn.innerHTML = `
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+            <path d="M12 21s-6.7-4.35-9.33-8.54C.74 9.38 2.48 5.5 6.2 5.5c2.04 0 3.44 1.05 4.2 2.2.76-1.15 2.16-2.2 4.2-2.2 3.72 0 5.46 3.88 3.53 6.96C18.7 16.65 12 21 12 21z"/>
+          </svg>
+        `;
+        favBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (favorites.has(item.id)) {
+            favorites.delete(item.id);
+          } else {
+            favorites.add(item.id);
+          }
+          saveFavorites();
+          renderGallery();
+        });
+
+        body.appendChild(info);
+        body.appendChild(favBtn);
+
+        card.appendChild(thumbBox);
+        card.appendChild(body);
+        grid.appendChild(card);
       });
     }
 
-    // =========================================================================
-    // Lightbox Modal
-    // =========================================================================
     function openLightbox(index) {
-      if (index < 0 || index >= currentFilteredList.length) return;
-      currentLightboxIndex = index;
-      const wp = currentFilteredList[index];
+      if (index < 0 || index >= visibleItems.length) return;
+      activeLightboxIndex = index;
+      const item = visibleItems[index];
+      const url = resolveImageUrl(item);
+      const pathLabel = Array.isArray(item.path) ? item.path.join(' / ') : 'WallVault';
 
-      lightboxImg.onerror = () => {
-        if (lightboxImg.src !== wp.fallbackUrl) {
-          lightboxImg.src = wp.fallbackUrl;
-        }
-      };
-      lightboxImg.src = wp.url;
-      lightboxImg.alt = wp.title;
-      lightboxTitle.textContent = wp.title;
-      lightboxFolder.textContent = wp.trail;
-      lightboxRes.textContent = wp.resolution || '';
-      lightboxRes.classList.toggle('hidden', !wp.resolution);
-      lightboxUrl.textContent = wp.url;
+      document.getElementById('lightboxImg').src = url;
+      document.getElementById('lightboxImg').alt = item.title;
+      document.getElementById('lightboxTitle').textContent = item.title;
+      document.getElementById('lightboxMeta').textContent =
+        `${pathLabel} · ${item.file}${item.resolution ? ` · ${item.resolution}` : ''}`;
+      document.getElementById('openRawBtn').href = url;
 
-      lightboxDownloadBtn.href = wp.url;
-      const cleanName = (wp.title || 'wallpaper').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      lightboxDownloadBtn.download = cleanName;
-
-      updateLightboxFavState(wp);
-
-      lightboxModal.classList.remove('hidden');
-      lightboxModal.classList.add('flex');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function updateLightboxFavState(wp) {
-      if (!wp) return;
-      const isFav = favorites.has(wp.id);
-      lightboxFavIcon.classList.toggle('text-[#ff4d6d]', isFav);
-      lightboxFavIcon.classList.toggle('fill-current', isFav);
-      lightboxFavLabel.textContent = isFav ? 'Favorited' : 'Favorite';
+      document.getElementById('lightbox').classList.add('open');
     }
 
     function closeLightbox() {
-      lightboxModal.classList.add('hidden');
-      lightboxModal.classList.remove('flex');
-      document.body.style.overflow = '';
+      document.getElementById('lightbox').classList.remove('open');
+      activeLightboxIndex = -1;
     }
 
-    function stepLightbox(dir) {
-      if (currentFilteredList.length === 0) return;
-      const nextIdx = (currentLightboxIndex + dir + currentFilteredList.length) % currentFilteredList.length;
+    function renderAll() {
+      renderBreadcrumbs();
+      renderFolderChips();
+      renderGallery();
+    }
+
+    document.getElementById('homeBrand').addEventListener('click', () => {
+      currentPath = [];
+      searchQuery = '';
+      onlyFavorites = false;
+      document.getElementById('searchInput').value = '';
+      document.getElementById('favFilterBtn').classList.remove('active');
+      renderAll();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderGallery();
+    });
+
+    document.getElementById('favFilterBtn').addEventListener('click', (e) => {
+      onlyFavorites = !onlyFavorites;
+      e.currentTarget.classList.toggle('active', onlyFavorites);
+      renderGallery();
+    });
+
+    document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+    document.getElementById('lightbox').addEventListener('click', (e) => {
+      if (e.target.id === 'lightbox') closeLightbox();
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (!visibleItems.length) return;
+      const nextIdx = (activeLightboxIndex - 1 + visibleItems.length) % visibleItems.length;
       openLightbox(nextIdx);
-    }
-
-    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
-    document.getElementById('lightboxPrev').addEventListener('click', () => stepLightbox(-1));
-    document.getElementById('lightboxNext').addEventListener('click', () => stepLightbox(1));
-    lightboxFavBtn.addEventListener('click', () => {
-      if (currentLightboxIndex >= 0) toggleFavorite(currentFilteredList[currentLightboxIndex].id);
-    });
-    lightboxModal.addEventListener('click', (e) => {
-      if (e.target === lightboxModal) closeLightbox();
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (!lightboxModal.classList.contains('hidden')) {
-        if (e.key === 'Escape') closeLightbox();
-        if (e.key === 'ArrowLeft') stepLightbox(-1);
-        if (e.key === 'ArrowRight') stepLightbox(1);
-      }
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (!visibleItems.length) return;
+      const nextIdx = (activeLightboxIndex + 1) % visibleItems.length;
+      openLightbox(nextIdx);
     });
 
-    // =========================================================================
-    // Sidebar Collapse / Mobile Drawer
-    // =========================================================================
-    function applySidebarCollapsedUI(collapsed) {
-      sidebar.classList.toggle('lg:w-64', !collapsed);
-      sidebar.classList.toggle('lg:w-[72px]', collapsed);
-      sidebar.querySelectorAll('.sidebar-label').forEach((el) => {
-        el.classList.toggle('lg:hidden', collapsed);
-      });
-    }
-
-    function openMobileDrawer() {
-      sidebar.classList.remove('-translate-x-full');
-      drawerBackdrop.classList.remove('hidden');
-    }
-
-    function closeMobileDrawer() {
-      sidebar.classList.add('-translate-x-full');
-      drawerBackdrop.classList.add('hidden');
-    }
-
-    menuToggleBtn.addEventListener('click', () => {
-      if (window.innerWidth < 1024) {
-        if (sidebar.classList.contains('-translate-x-full')) openMobileDrawer();
-        else closeMobileDrawer();
-      } else {
-        sidebarCollapsed = !sidebarCollapsed;
-        applySidebarCollapsedUI(sidebarCollapsed);
-      }
+    window.addEventListener('keydown', (e) => {
+      if (!document.getElementById('lightbox').classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') document.getElementById('prevBtn').click();
+      if (e.key === 'ArrowRight') document.getElementById('nextBtn').click();
     });
 
-    document.getElementById('mobileFoldersBtn').addEventListener('click', openMobileDrawer);
-    drawerBackdrop.addEventListener('click', closeMobileDrawer);
-
-    document.querySelectorAll('[data-nav]').forEach((btn) => {
-      btn.addEventListener('click', () => selectFolder(btn.dataset.nav));
-    });
-
-    // =========================================================================
-    // Search & View Toggle
-    // =========================================================================
-    searchInput.addEventListener('input', () => {
-      searchQuery = searchInput.value;
-      clearSearchBtn.classList.toggle('hidden', !searchQuery);
-      renderGallery();
-    });
-
-    clearSearchBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      searchQuery = '';
-      clearSearchBtn.classList.add('hidden');
-      renderGallery();
-      searchInput.focus();
-    });
-
-    resetFiltersBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      searchQuery = '';
-      clearSearchBtn.classList.add('hidden');
-      selectFolder('all');
-    });
-
-    viewToggleBtn.addEventListener('click', () => {
-      isCompactView = !isCompactView;
-      viewIconGrid.classList.toggle('hidden', isCompactView);
-      viewIconList.classList.toggle('hidden', !isCompactView);
-      renderGallery();
-    });
-
-    // =========================================================================
-    // Safe HTML Escaping
-    // =========================================================================
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, (c) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
-    }
-    function escapeAttr(str) {
-      return escapeHtml(str);
-    }
-
-    // Initial Render
-    renderNavigation();
-    renderGallery();
+    updateFavBadge();
+    renderAll();
   </script>
 </body>
 </html>
